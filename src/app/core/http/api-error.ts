@@ -50,6 +50,55 @@ function detailMessage(detail: unknown): string | null {
   return null;
 }
 
+function parseRetryAfterSeconds(headerValue: string | null): number | null {
+  if (!headerValue) {
+    return null;
+  }
+
+  const trimmed = headerValue.trim();
+  if (/^\d+$/.test(trimmed)) {
+    const seconds = Number.parseInt(trimmed, 10);
+    return seconds > 0 ? seconds : null;
+  }
+
+  const retryDate = Date.parse(trimmed);
+  if (Number.isNaN(retryDate)) {
+    return null;
+  }
+
+  const deltaSeconds = Math.ceil((retryDate - Date.now()) / 1000);
+  return deltaSeconds > 0 ? deltaSeconds : null;
+}
+
+function formatRetryDuration(totalSeconds: number): string {
+  if (totalSeconds < 60) {
+    return `${totalSeconds} ${totalSeconds === 1 ? 'second' : 'seconds'}`;
+  }
+
+  if (totalSeconds < 3600) {
+    const minutes = Math.ceil(totalSeconds / 60);
+    return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
+  }
+
+  let hours = Math.floor(totalSeconds / 3600);
+  let minutes = Math.ceil((totalSeconds % 3600) / 60);
+  if (minutes === 60) {
+    hours += 1;
+    minutes = 0;
+  }
+
+  const hourLabel = `${hours} ${hours === 1 ? 'hour' : 'hours'}`;
+  if (minutes === 0) {
+    return hourLabel;
+  }
+  const minuteLabel = `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
+  return `${hourLabel} ${minuteLabel}`;
+}
+
+function withTrailingPeriod(message: string): string {
+  return /[.!?]$/.test(message) ? message : `${message}.`;
+}
+
 export function apiErrorMessage(error: unknown, fallback: string): string {
   if (!(error instanceof HttpErrorResponse)) {
     return fallback;
@@ -59,6 +108,19 @@ export function apiErrorMessage(error: unknown, fallback: string): string {
     return 'The service is unavailable. Try again in a moment.';
   }
 
-  const body = error.error as { readonly detail?: unknown } | null;
-  return detailMessage(body?.detail) ?? fallback;
+  const body =
+    typeof error.error === 'object' && error.error !== null
+      ? (error.error as { readonly detail?: unknown })
+      : null;
+  const detail = detailMessage(body?.detail);
+
+  if (error.status === 429) {
+    const retryAfter = parseRetryAfterSeconds(error.headers.get('Retry-After'));
+    const base = withTrailingPeriod(detail ?? 'Too many requests');
+    return retryAfter !== null
+      ? `${base} Try again in ${formatRetryDuration(retryAfter)}.`
+      : `${base} Try again later.`;
+  }
+
+  return detail ?? fallback;
 }
