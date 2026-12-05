@@ -4,3 +4,4 @@ playwright-report
 test-results
 tools/contracts/node_modules
 src/app/core/http/api.generated.ts
+stitch_mobbin_style_ui_redesign

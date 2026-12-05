@@ -46,6 +46,7 @@ yarn-error.log
 testem.log
 /typings
 __screenshots__/
+stitch_mobbin_style_ui_redesign/
 
 # System files
 .DS_Store
