@@ -36,6 +36,19 @@
             <span class="channel-icon"><app-icon name="push" /></span><strong>Push</strong>
           </label>
         </div>
+        @if (form.channel().value() === 'EMAIL') {
+          <p class="sandbox-note">
+            Demo mode: email delivery runs in Amazon SES Sandbox, so unverified recipients are
+            recorded as failed. Contact me on
+            <a
+              href="https://www.linkedin.com/in/david-alvarado-dev/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >LinkedIn</a
+            >
+            to verify an address.
+          </p>
+        }
       </fieldset>
 
       <div class="field">

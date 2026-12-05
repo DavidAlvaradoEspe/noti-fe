@@ -89,6 +89,22 @@ form {
   border-radius: 0.6rem;
   background: var(--surface);
 }
+.sandbox-note {
+  margin: 0.65rem 0 0;
+  padding: 0.6rem 0.75rem;
+  color: var(--ink-muted);
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: var(--surface-muted);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+.sandbox-note a {
+  color: var(--accent-dark);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 
 .destination-input {
   display: grid;
