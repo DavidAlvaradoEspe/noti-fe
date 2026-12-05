@@ -1,10 +1,6 @@
 <section class="page-shell">
   <header class="page-header">
-    <div>
-      <p class="eyebrow">Activity</p>
-      <h1 #listHeading tabindex="-1">Notifications</h1>
-      <p>View your notification history and delivery status.</p>
-    </div>
+    <h1 #listHeading tabindex="-1">Notifications</h1>
     <a class="primary-button" routerLink="/compose"><app-icon name="compose" />New</a>
   </header>
 
@@ -22,11 +18,7 @@
 
   @if (errorMessage()) {
     <div class="state-panel state-panel--error" role="alert">
-      <div>
-        <p class="eyebrow">Unable to load</p>
-        <h2>Could not load notifications.</h2>
-        <p>{{ errorMessage() }}</p>
-      </div>
+      <h2>{{ errorMessage() }}</h2>
       <button type="button" class="secondary-button" (click)="retry()">Retry</button>
     </div>
   } @else if (loading()) {
@@ -42,12 +34,8 @@
       }
     </div>
   } @else if (result()?.items?.length === 0) {
-    <div class="state-panel state-panel--empty">
-      <div>
-        <p class="eyebrow">No activity</p>
-        <h2>Send your first notification.</h2>
-      </div>
-      <a class="primary-button" routerLink="/compose">Create notification</a>
+    <div class="state-panel">
+      <h2>No notifications yet.</h2>
     </div>
   } @else {
     <div class="table-shell">
@@ -137,10 +125,7 @@
     (dismiss)="closeDeliveries()"
   >
     <header class="delivery-dialog-header">
-      <div>
-        <p class="eyebrow">{{ channelName(viewingDeliveries()!.channel) }}</p>
-        <h2 id="deliveries-title">Deliveries for “{{ viewingDeliveries()!.title }}”</h2>
-      </div>
+      <h2 id="deliveries-title">Deliveries for “{{ viewingDeliveries()!.title }}”</h2>
       <button type="button" class="ghost-button" autofocus (click)="closeDeliveries()">
         Close
       </button>
@@ -236,7 +221,6 @@
     aria-labelledby="edit-title"
     (dismiss)="closeEdit()"
   >
-    <p class="eyebrow">Edit</p>
     <h2 id="edit-title">Edit notification</h2>
     <form [formRoot]="editForm">
       <div class="field">
@@ -295,7 +279,6 @@
     aria-labelledby="delete-title"
     (dismiss)="closeDelete()"
   >
-    <p class="eyebrow">Delete</p>
     <h2 id="delete-title">Delete “{{ deleting()?.title }}”?</h2>
     <p class="dialog-intro">This removes the notification from your active history.</p>
     <div class="dialog-actions">

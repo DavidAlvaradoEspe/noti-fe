@@ -1,10 +1,6 @@
 <section class="compose-shell">
   <header>
-    <div>
-      <p class="eyebrow">New notification</p>
-      <h1>Compose</h1>
-      <p>Choose a channel and add recipients.</p>
-    </div>
+    <h1>New notification</h1>
   </header>
 
   <form [formRoot]="form">
@@ -19,8 +15,7 @@
               (change)="clearDestinations()"
               value="EMAIL"
             />
-            <span class="channel-icon"><app-icon name="email" /></span
-            ><span><strong>Email</strong><small>Email address</small></span>
+            <span class="channel-icon"><app-icon name="email" /></span><strong>Email</strong>
           </label>
           <label [class.selected]="form.channel().value() === 'SMS'">
             <input
@@ -29,8 +24,7 @@
               (change)="clearDestinations()"
               value="SMS"
             />
-            <span class="channel-icon"><app-icon name="sms" /></span
-            ><span><strong>SMS</strong><small>Phone number</small></span>
+            <span class="channel-icon"><app-icon name="sms" /></span><strong>SMS</strong>
           </label>
           <label [class.selected]="form.channel().value() === 'PUSH'">
             <input
@@ -39,8 +33,7 @@
               (change)="clearDestinations()"
               value="PUSH"
             />
-            <span class="channel-icon"><app-icon name="push" /></span
-            ><span><strong>Push</strong><small>Device token</small></span>
+            <span class="channel-icon"><app-icon name="push" /></span><strong>Push</strong>
           </label>
         </div>
       </fieldset>
@@ -50,7 +43,6 @@
         <input
           id="notification-title"
           [formField]="form.title"
-          placeholder="Short subject"
           [attr.aria-invalid]="form.title().touched() && form.title().invalid()"
           [attr.aria-describedby]="
             form.title().touched() && form.title().invalid() ? 'notification-title-error' : null
@@ -70,7 +62,6 @@
         <textarea
           id="notification-content"
           [formField]="form.content"
-          placeholder="Write your message."
           [attr.aria-invalid]="form.content().touched() && form.content().invalid()"
           [attr.aria-describedby]="
             form.content().touched() && form.content().invalid()
@@ -102,7 +93,7 @@
             [attr.aria-describedby]="
               destinationError() || (form.destinations().touched() && form.destinations().invalid())
                 ? 'destination-error'
-                : 'destination-help'
+                : null
             "
           />
           <button type="button" class="secondary-button" (click)="addDestination()">Add</button>
@@ -113,8 +104,6 @@
           <p id="destination-error" class="field-error">
             {{ destinationError() ?? form.destinations().errors()[0]?.message }}
           </p>
-        } @else {
-          <p id="destination-help" class="field-hint">Press Enter or select Add.</p>
         }
       </div>
 

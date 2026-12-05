@@ -10,7 +10,7 @@
 
 .page-header {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 2rem;
 }
@@ -21,13 +21,6 @@
   font-weight: 620;
   line-height: 1;
   letter-spacing: -0.05em;
-}
-
-.page-header p:last-child {
-  max-width: 52ch;
-  margin: 1rem 0 0;
-  color: var(--ink-muted);
-  line-height: 1.55;
 }
 
 .metrics {
@@ -233,14 +226,6 @@ time {
   font-size: clamp(1.7rem, 4vw, 3rem);
   letter-spacing: -0.04em;
 }
-.state-panel p:last-child {
-  max-width: 50ch;
-  color: var(--ink-muted);
-  line-height: 1.55;
-}
-.state-panel--empty {
-  justify-content: space-between;
-}
 .empty-signal {
   position: relative;
   width: 7rem;
@@ -284,7 +269,12 @@ time {
 .skeleton-line {
   height: 0.8rem;
   border-radius: 0.3rem;
-  background: linear-gradient(90deg, #e5e7e3, #f3f4f1, #e5e7e3);
+  background: linear-gradient(
+    90deg,
+    var(--surface-muted),
+    var(--surface-raised),
+    var(--surface-muted)
+  );
   background-size: 200% 100%;
   animation: shimmer 1.4s ease infinite;
 }

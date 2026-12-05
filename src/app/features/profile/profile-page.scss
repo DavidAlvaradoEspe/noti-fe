@@ -14,12 +14,6 @@ header h1 {
   line-height: 1;
   letter-spacing: -0.05em;
 }
-header > p:last-child {
-  max-width: 55ch;
-  margin: 1rem 0 0;
-  color: var(--ink-muted);
-  line-height: 1.55;
-}
 
 .profile-grid {
   display: grid;
@@ -86,7 +80,7 @@ aside {
 }
 .danger-panel {
   border-color: #e4c6c1;
-  background: #fffaf8;
+  background: var(--danger-soft);
 }
 .danger-link {
   width: 100%;

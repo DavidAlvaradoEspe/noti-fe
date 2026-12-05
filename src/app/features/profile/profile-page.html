@@ -1,8 +1,6 @@
 <section class="profile-shell">
   <header>
-    <p class="eyebrow">Account</p>
     <h1>Profile</h1>
-    <p>Update your details and manage your account.</p>
   </header>
   <div class="profile-grid">
     <form class="profile-form" [formRoot]="profileForm">
@@ -110,12 +108,12 @@
     <aside>
       <section class="danger-panel">
         <h2>Deactivate account</h2>
-        <p>Your account will be deactivated and you will be signed out.</p>
         @if (!confirmDelete()) {
           <button type="button" class="ghost-button danger-link" (click)="confirmDelete.set(true)">
             Deactivate account
           </button>
         } @else {
+          <p>Your account will be deactivated and you will be signed out.</p>
           <form [formRoot]="deleteForm" class="delete-confirmation">
             <div class="field">
               <label for="delete-confirmation"
