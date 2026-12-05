@@ -1,0 +1,438 @@
+:host {
+  display: block;
+}
+
+.page-shell {
+  width: min(100%, 92rem);
+  margin: 0 auto;
+  padding: clamp(2rem, 4vw, 4.5rem);
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: clamp(2.15rem, 4vw, 3.5rem);
+  font-weight: 620;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.page-header p:last-child {
+  max-width: 52ch;
+  margin: 1rem 0 0;
+  color: var(--ink-muted);
+  line-height: 1.55;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  margin: 2.5rem 0 1.25rem;
+  border-block: 1px solid var(--line);
+}
+
+.metrics div {
+  display: flex;
+  min-height: 4.75rem;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-right: 1px solid var(--line);
+}
+
+.metrics div:last-child {
+  border-right: 0;
+}
+.metrics span {
+  color: var(--ink-muted);
+  font-size: 0.76rem;
+}
+.metrics strong {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1.55rem;
+  font-weight: 400;
+}
+
+.table-shell {
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.table-header,
+.notification-row {
+  display: grid;
+  grid-template-columns: minmax(15rem, 1.6fr) 0.55fr minmax(12rem, 1.1fr) 0.8fr auto;
+  gap: 1rem;
+  align-items: center;
+}
+
+.table-header {
+  min-height: 2.8rem;
+  padding: 0 1rem;
+  color: var(--ink-muted);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-muted);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.64rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.notification-row {
+  min-height: 5.5rem;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.notification-row:last-child {
+  border-bottom: 0;
+}
+
+.message-cell {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 2.55rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.message-cell strong,
+.message-cell small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.message-cell strong {
+  font-size: 0.86rem;
+}
+.message-cell small {
+  margin-top: 0.15rem;
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+}
+
+.channel-icon {
+  display: grid;
+  width: 2.55rem;
+  height: 2.55rem;
+  place-items: center;
+  color: var(--accent-dark);
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: var(--surface-muted);
+}
+
+.channel-label,
+time {
+  color: var(--ink-muted);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.66rem;
+}
+
+.delivery-summary {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.55rem;
+}
+
+.delivery-summary strong {
+  width: 100%;
+  font-size: 0.75rem;
+}
+
+.delivery-stat {
+  color: var(--ink-muted);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.59rem;
+}
+
+.delivery-stat--sent,
+.delivery-status--sent {
+  color: var(--success);
+}
+.delivery-stat--failed,
+.delivery-status--failed {
+  color: var(--danger);
+}
+.delivery-stat--pending,
+.delivery-status--pending {
+  color: var(--warning);
+}
+
+.delivery-link {
+  padding: 0;
+  color: var(--accent-dark);
+  border: 0;
+  background: transparent;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18rem;
+}
+
+.row-actions {
+  display: flex;
+  gap: 0.25rem;
+}
+.row-actions .ghost-button {
+  min-height: 2rem;
+  font-size: 0.7rem;
+}
+.danger-link {
+  color: var(--danger);
+}
+
+.pagination {
+  display: flex;
+  min-height: 4rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.pagination > div {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.page-number {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.67rem;
+}
+
+.state-panel {
+  display: flex;
+  min-height: 22rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: clamp(2rem, 6vw, 5rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+
+.state-panel h2 {
+  margin: 0;
+  font-size: clamp(1.7rem, 4vw, 3rem);
+  letter-spacing: -0.04em;
+}
+.state-panel p:last-child {
+  max-width: 50ch;
+  color: var(--ink-muted);
+  line-height: 1.55;
+}
+.state-panel--empty {
+  justify-content: space-between;
+}
+.empty-signal {
+  position: relative;
+  width: 7rem;
+  height: 7rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--accent-soft);
+}
+.empty-signal i {
+  position: absolute;
+  left: 50%;
+  bottom: 1.25rem;
+  border: 2px solid var(--accent);
+  border-radius: 50% 50% 0 0;
+  border-bottom: 0;
+  transform: translateX(-50%);
+}
+.empty-signal i:nth-child(1) {
+  width: 1.4rem;
+  height: 1.2rem;
+}
+.empty-signal i:nth-child(2) {
+  width: 3rem;
+  height: 2.5rem;
+}
+.empty-signal i:nth-child(3) {
+  width: 4.8rem;
+  height: 3.8rem;
+}
+
+.skeleton-row {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr 0.55fr 0.8fr;
+  gap: 1rem;
+  align-items: center;
+  min-height: 5.5rem;
+  padding: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.skeleton-block,
+.skeleton-line {
+  height: 0.8rem;
+  border-radius: 0.3rem;
+  background: linear-gradient(90deg, #e5e7e3, #f3f4f1, #e5e7e3);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+.skeleton-block--icon {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.skeleton-block--short {
+  width: 65%;
+}
+.table-heading {
+  margin: 1rem;
+  width: 11rem;
+}
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(32, 37, 34, 0.46);
+  backdrop-filter: blur(4px);
+  z-index: 30;
+}
+.dialog {
+  width: min(100%, 34rem);
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface-raised);
+  box-shadow: 0 32px 80px -35px rgba(15, 27, 24, 0.7);
+  animation: dialog-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.dialog h2 {
+  margin: 0;
+  font-size: 1.6rem;
+  letter-spacing: -0.035em;
+}
+.dialog-intro {
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.dialog form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 1.25rem;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 1100px) {
+  .table-header {
+    display: none;
+  }
+  .notification-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.7rem 1rem;
+  }
+  .message-cell {
+    grid-column: 1;
+  }
+  .channel-label {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .delivery-summary {
+    grid-column: 1 / -1;
+  }
+  time {
+    grid-column: 1;
+  }
+  .row-actions {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 767px) {
+  .page-shell {
+    padding: 2rem 1rem 4rem;
+  }
+  .page-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .page-header .primary-button {
+    width: 100%;
+  }
+  .metrics {
+    grid-template-columns: 1fr 1fr;
+    margin-top: 2rem;
+  }
+  .metrics div {
+    min-height: 4.7rem;
+    padding: 0.8rem;
+  }
+  .metrics div:first-child {
+    grid-column: 1 / -1;
+    border-bottom: 1px solid var(--line);
+  }
+  .metrics div:nth-child(2) {
+    border-right: 1px solid var(--line);
+  }
+  .metrics div:nth-child(3) {
+    border-right: 0;
+  }
+  .notification-row {
+    padding: 1rem;
+  }
+  .pagination {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .pagination > div {
+    justify-content: space-between;
+  }
+  .state-panel {
+    min-height: 25rem;
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 2rem;
+  }
+  .dialog-actions {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+  .dialog-actions button {
+    width: 100%;
+  }
+}

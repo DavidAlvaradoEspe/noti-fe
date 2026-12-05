@@ -1,0 +1,63 @@
+<div class="workspace-shell">
+  <header class="mobile-header">
+    <a class="brand" routerLink="/notifications" aria-label="Inicio de Dispatch">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Dispatch</span>
+    </a>
+    <button
+      type="button"
+      class="menu-button"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="workspace-navigation"
+      (click)="menuOpen.set(!menuOpen())"
+    >
+      Menú
+    </button>
+  </header>
+
+  <aside id="workspace-navigation" class="sidebar" [class.sidebar--open]="menuOpen()">
+    <div>
+      <a class="brand desktop-brand" routerLink="/notifications" aria-label="Inicio de Dispatch">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span
+        ><span>Dispatch</span>
+      </a>
+      <nav aria-label="Navegación principal">
+        <a
+          routerLink="/notifications"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="closeMenu()"
+          ><app-icon name="archive" />Notificaciones</a
+        >
+        <a routerLink="/compose" routerLinkActive="active" (click)="closeMenu()"
+          ><app-icon name="compose" />Nueva</a
+        >
+        <a routerLink="/profile" routerLinkActive="active" (click)="closeMenu()"
+          ><app-icon name="profile" />Perfil</a
+        >
+      </nav>
+    </div>
+
+    <div class="account-block">
+      <span class="avatar" aria-hidden="true"
+        >{{ auth.user()?.first_name?.slice(0, 1) }}{{ auth.user()?.last_name?.slice(0, 1) }}</span
+      >
+      <span class="account-copy"
+        ><strong>{{ auth.user()?.first_name }} {{ auth.user()?.last_name }}</strong
+        ><small>{{ auth.user()?.email }}</small></span
+      >
+      <button type="button" class="logout-button" (click)="logout()" aria-label="Cerrar sesión">
+        <app-icon name="logout" />
+      </button>
+    </div>
+  </aside>
+
+  @if (menuOpen()) {
+    <button
+      type="button"
+      class="scrim"
+      (click)="closeMenu()"
+      aria-label="Cerrar navegación"
+    ></button>
+  }
+  <main><router-outlet /></main>
+</div>

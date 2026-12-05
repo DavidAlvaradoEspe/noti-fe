@@ -1,0 +1,11 @@
+{
+  "name": "noti-fe-contract-tools",
+  "private": true,
+  "scripts": {
+    "generate": "openapi-typescript ../../contracts/openapi.json -o ../../src/app/core/http/api.generated.ts"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.13.0",
+    "typescript": "~5.9.3"
+  }
+}

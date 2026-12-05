@@ -1,0 +1,6 @@
+dist
+node_modules
+playwright-report
+test-results
+tools/contracts/node_modules
+src/app/core/http/api.generated.ts

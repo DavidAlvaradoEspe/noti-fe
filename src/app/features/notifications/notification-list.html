@@ -1,0 +1,315 @@
+<section class="page-shell">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Actividad</p>
+      <h1>Notificaciones</h1>
+      <p>Historial y estado de tus envíos.</p>
+    </div>
+    <a class="primary-button" routerLink="/compose"><app-icon name="compose" />Nueva</a>
+  </header>
+
+  <div class="metrics" aria-label="Resumen de la página">
+    <div>
+      <span>Total</span><strong>{{ result()?.total ?? '—' }}</strong>
+    </div>
+    <div>
+      <span>Enviadas</span><strong>{{ sentCount() }}</strong>
+    </div>
+    <div>
+      <span>Fallidas</span><strong>{{ failedCount() }}</strong>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="state-panel state-panel--error" role="alert">
+      <div>
+        <p class="eyebrow">Sin conexión</p>
+        <h2>No pudimos cargar las notificaciones.</h2>
+        <p>{{ errorMessage() }}</p>
+      </div>
+      <button type="button" class="secondary-button" (click)="retry()">Reintentar</button>
+    </div>
+  } @else if (loading()) {
+    <div class="table-shell" aria-label="Cargando notificaciones" aria-busy="true">
+      <div class="table-heading skeleton-line"></div>
+      @for (row of skeletonRows; track row) {
+        <div class="skeleton-row">
+          <span class="skeleton-block skeleton-block--icon"></span
+          ><span class="skeleton-block"></span
+          ><span class="skeleton-block skeleton-block--short"></span
+          ><span class="skeleton-block skeleton-block--short"></span>
+        </div>
+      }
+    </div>
+  } @else if (result()?.items?.length === 0) {
+    <div class="state-panel state-panel--empty">
+      <div>
+        <p class="eyebrow">Sin actividad</p>
+        <h2>Envía tu primera notificación.</h2>
+      </div>
+      <a class="primary-button" routerLink="/compose">Crear notificación</a>
+    </div>
+  } @else {
+    <div class="table-shell">
+      <div class="table-header" aria-hidden="true">
+        <span>Mensaje</span><span>Canal</span><span>Entrega</span><span>Fecha</span><span></span>
+      </div>
+      <div class="table-body">
+        @for (notification of result()?.items; track notification.id; let index = $index) {
+          <article class="notification-row" [style.--row-index]="index">
+            <div class="message-cell">
+              <span class="channel-icon"
+                ><app-icon [name]="channelIcon(notification.channel)" /></span
+              ><span
+                ><strong>{{ notification.title }}</strong
+                ><small>{{ notification.content }}</small></span
+              >
+            </div>
+            <span class="channel-label">{{ channelName(notification.channel) }}</span>
+            <div class="delivery-summary">
+              <strong>{{ notification.deliveries.length }} entregas</strong>
+              <span class="delivery-stat delivery-stat--sent"
+                >{{ deliveryCount(notification, 'SENT') }} enviadas</span
+              >
+              <span class="delivery-stat delivery-stat--pending"
+                >{{ deliveryCount(notification, 'PENDING') }} pendientes</span
+              >
+              <span class="delivery-stat delivery-stat--failed"
+                >{{ deliveryCount(notification, 'FAILED') }} fallidas</span
+              >
+              @if (notification.deliveries.length > 0) {
+                <button type="button" class="delivery-link" (click)="openDeliveries(notification)">
+                  Ver entregas
+                </button>
+              }
+            </div>
+            <time [attr.datetime]="notification.created_at">{{
+              notification.created_at | date: 'd MMM y · HH:mm'
+            }}</time>
+            <div class="row-actions">
+              <button type="button" class="ghost-button" (click)="openEdit(notification)">
+                Editar</button
+              ><button
+                type="button"
+                class="ghost-button danger-link"
+                (click)="deleting.set(notification)"
+              >
+                Eliminar
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+      <footer class="pagination">
+        <span>{{ rangeStart() }}–{{ rangeEnd() }} de {{ result()?.total }}</span>
+        <div>
+          <button
+            type="button"
+            class="ghost-button"
+            (click)="previousPage()"
+            [disabled]="page() === 0"
+          >
+            Anterior</button
+          ><span class="page-number">{{ page() + 1 }} / {{ totalPages() }}</span
+          ><button
+            type="button"
+            class="ghost-button"
+            (click)="nextPage()"
+            [disabled]="page() + 1 >= totalPages()"
+          >
+            Siguiente
+          </button>
+        </div>
+      </footer>
+    </div>
+  }
+</section>
+
+@if (viewingDeliveries()) {
+  <div class="dialog-backdrop" role="presentation" (click)="closeDeliveries()">
+    <section
+      class="dialog dialog--deliveries"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="deliveries-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="delivery-dialog-header">
+        <div>
+          <p class="eyebrow">{{ channelName(viewingDeliveries()!.channel) }}</p>
+          <h2 id="deliveries-title">Entregas de “{{ viewingDeliveries()!.title }}”</h2>
+        </div>
+        <button type="button" class="ghost-button" (click)="closeDeliveries()">Cerrar</button>
+      </header>
+
+      <div class="delivery-totals" aria-label="Resumen de entregas">
+        <span
+          ><strong>{{ viewingDeliveries()!.deliveries.length }}</strong
+          >Total</span
+        >
+        <span class="delivery-stat--sent"
+          ><strong>{{ deliveryCount(viewingDeliveries()!, 'SENT') }}</strong
+          >Enviadas</span
+        >
+        <span class="delivery-stat--pending"
+          ><strong>{{ deliveryCount(viewingDeliveries()!, 'PENDING') }}</strong
+          >Pendientes</span
+        >
+        <span class="delivery-stat--failed"
+          ><strong>{{ deliveryCount(viewingDeliveries()!, 'FAILED') }}</strong
+          >Fallidas</span
+        >
+      </div>
+
+      <div class="delivery-toolbar">
+        <label for="delivery-filter">Estado</label>
+        <select
+          id="delivery-filter"
+          [value]="deliveryStatusFilter()"
+          (change)="changeDeliveryFilter($event)"
+        >
+          <option value="ALL">Todos</option>
+          <option value="SENT">Enviadas</option>
+          <option value="PENDING">Pendientes</option>
+          <option value="FAILED">Fallidas</option>
+        </select>
+      </div>
+
+      <div class="delivery-detail-table">
+        <div class="delivery-detail-header" aria-hidden="true">
+          <span>Destino</span><span>Estado</span><span>ID de entrega</span>
+        </div>
+        <div class="delivery-detail-body">
+          @for (delivery of visibleDeliveries(); track delivery.id) {
+            <div class="delivery-detail-row">
+              <span class="delivery-detail-destination">{{ delivery.destination }}</span>
+              <span
+                class="delivery-status"
+                [class]="
+                  'delivery-status delivery-status--' + delivery.delivery_status.toLowerCase()
+                "
+                >{{ statusName(delivery.delivery_status) }}</span
+              >
+              <code>{{ delivery.id }}</code>
+            </div>
+          } @empty {
+            <p class="delivery-empty">No hay entregas con este estado.</p>
+          }
+        </div>
+      </div>
+
+      <footer class="delivery-pagination">
+        <span
+          >{{ deliveryRangeStart() }}–{{ deliveryRangeEnd() }} de
+          {{ filteredDeliveries().length }}</span
+        >
+        <div>
+          <button
+            type="button"
+            class="ghost-button"
+            (click)="previousDeliveryPage()"
+            [disabled]="deliveryPage() === 0"
+          >
+            Anterior
+          </button>
+          <span class="page-number">{{ deliveryPage() + 1 }} / {{ deliveryTotalPages() }}</span>
+          <button
+            type="button"
+            class="ghost-button"
+            (click)="nextDeliveryPage()"
+            [disabled]="deliveryPage() + 1 >= deliveryTotalPages()"
+          >
+            Siguiente
+          </button>
+        </div>
+      </footer>
+    </section>
+  </div>
+}
+
+@if (editing()) {
+  <div class="dialog-backdrop" role="presentation" (click)="closeEdit()">
+    <section
+      class="dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="edit-title"
+      (click)="$event.stopPropagation()"
+    >
+      <p class="eyebrow">Editar</p>
+      <h2 id="edit-title">Actualizar mensaje</h2>
+      <form [formRoot]="editForm">
+        <div class="field">
+          <label for="edit-notification-title">Título</label
+          ><input
+            id="edit-notification-title"
+            [formField]="editForm.title"
+            [attr.aria-invalid]="editForm.title().touched() && editForm.title().invalid()"
+            [attr.aria-describedby]="
+              editForm.title().touched() && editForm.title().invalid()
+                ? 'edit-notification-title-error'
+                : null
+            "
+          />
+          @if (editForm.title().touched() && editForm.title().invalid()) {
+            <p class="field-error" id="edit-notification-title-error">
+              {{ editForm.title().errors()[0]?.message }}
+            </p>
+          }
+        </div>
+        <div class="field">
+          <label for="edit-notification-content">Mensaje</label
+          ><textarea
+            id="edit-notification-content"
+            [formField]="editForm.content"
+            [attr.aria-invalid]="editForm.content().touched() && editForm.content().invalid()"
+            [attr.aria-describedby]="
+              editForm.content().touched() && editForm.content().invalid()
+                ? 'edit-notification-content-error'
+                : null
+            "
+          ></textarea>
+          @if (editForm.content().touched() && editForm.content().invalid()) {
+            <p class="field-error" id="edit-notification-content-error">
+              {{ editForm.content().errors()[0]?.message }}
+            </p>
+          }
+        </div>
+        <div class="dialog-actions">
+          <button type="button" class="secondary-button" (click)="closeEdit()">Cancelar</button
+          ><button type="submit" class="primary-button" [disabled]="saving()">
+            {{ saving() ? 'Guardando…' : 'Guardar' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+}
+
+@if (deleting()) {
+  <div class="dialog-backdrop" role="presentation" (click)="deleting.set(null)">
+    <section
+      class="dialog dialog--danger"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="delete-title"
+      (click)="$event.stopPropagation()"
+    >
+      <p class="eyebrow">Eliminar</p>
+      <h2 id="delete-title">¿Eliminar “{{ deleting()?.title }}”?</h2>
+      <p class="dialog-intro">Se quitará del historial activo.</p>
+      <div class="dialog-actions">
+        <button type="button" class="secondary-button" (click)="deleting.set(null)">
+          Conservar</button
+        ><button
+          type="button"
+          class="danger-button"
+          (click)="confirmDelete()"
+          [disabled]="saving()"
+        >
+          {{ saving() ? 'Eliminando…' : 'Eliminar' }}
+        </button>
+      </div>
+    </section>
+  </div>
+}

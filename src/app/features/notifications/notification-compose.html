@@ -1,0 +1,152 @@
+<section class="compose-shell">
+  <header>
+    <div>
+      <p class="eyebrow">Nueva notificación</p>
+      <h1>Redactar</h1>
+      <p>Elige un canal y agrega los destinatarios.</p>
+    </div>
+  </header>
+
+  <form [formRoot]="form">
+    <div class="editor-column">
+      <fieldset class="channel-fieldset">
+        <legend>Canal</legend>
+        <div class="channel-options">
+          <label [class.selected]="form.channel().value() === 'EMAIL'">
+            <input
+              type="radio"
+              [formField]="form.channel"
+              (change)="clearDestinations()"
+              value="EMAIL"
+            />
+            <span class="channel-icon"><app-icon name="email" /></span
+            ><span><strong>Correo</strong><small>Dirección de correo</small></span>
+          </label>
+          <label [class.selected]="form.channel().value() === 'SMS'">
+            <input
+              type="radio"
+              [formField]="form.channel"
+              (change)="clearDestinations()"
+              value="SMS"
+            />
+            <span class="channel-icon"><app-icon name="sms" /></span
+            ><span><strong>SMS</strong><small>Número de teléfono</small></span>
+          </label>
+          <label [class.selected]="form.channel().value() === 'PUSH'">
+            <input
+              type="radio"
+              [formField]="form.channel"
+              (change)="clearDestinations()"
+              value="PUSH"
+            />
+            <span class="channel-icon"><app-icon name="push" /></span
+            ><span><strong>Push</strong><small>Token del dispositivo</small></span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label for="notification-title">Título</label>
+        <input
+          id="notification-title"
+          [formField]="form.title"
+          placeholder="Asunto breve"
+          [attr.aria-invalid]="form.title().touched() && form.title().invalid()"
+          [attr.aria-describedby]="
+            form.title().touched() && form.title().invalid() ? 'notification-title-error' : null
+          "
+        />
+        @if (form.title().touched() && form.title().invalid()) {
+          <p id="notification-title-error" class="field-error">
+            {{ form.title().errors()[0]?.message }}
+          </p>
+        } @else {
+          <p class="field-hint">{{ titleLength() }} / 100</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="notification-content">Mensaje</label>
+        <textarea
+          id="notification-content"
+          [formField]="form.content"
+          placeholder="Escribe el mensaje."
+          [attr.aria-invalid]="form.content().touched() && form.content().invalid()"
+          [attr.aria-describedby]="
+            form.content().touched() && form.content().invalid()
+              ? 'notification-content-error'
+              : null
+          "
+        ></textarea>
+        @if (form.content().touched() && form.content().invalid()) {
+          <p id="notification-content-error" class="field-error">
+            {{ form.content().errors()[0]?.message }}
+          </p>
+        } @else {
+          <p class="field-hint">{{ contentLength() }} / 1000</p>
+        }
+      </div>
+
+      <div class="field destination-field">
+        <label for="destination">{{ labelFor(form.channel().value()) }}</label>
+        <div class="destination-input">
+          <input
+            id="destination"
+            [formField]="form.destination"
+            [placeholder]="placeholderFor(form.channel().value())"
+            (keydown)="handleDestinationKeydown($event)"
+            [attr.aria-invalid]="
+              destinationError() !== null ||
+              (form.destinations().touched() && form.destinations().invalid())
+            "
+            [attr.aria-describedby]="
+              destinationError() || (form.destinations().touched() && form.destinations().invalid())
+                ? 'destination-error'
+                : 'destination-help'
+            "
+          />
+          <button type="button" class="secondary-button" (click)="addDestination()">Agregar</button>
+        </div>
+        @if (
+          destinationError() || (form.destinations().touched() && form.destinations().invalid())
+        ) {
+          <p id="destination-error" class="field-error">
+            {{ destinationError() ?? form.destinations().errors()[0]?.message }}
+          </p>
+        } @else {
+          <p id="destination-help" class="field-hint">Presiona Enter o Agregar.</p>
+        }
+      </div>
+
+      @if (form.destinations().value().length > 0) {
+        <div class="destination-list" aria-label="Destinatarios">
+          @for (destination of form.destinations().value(); track destination) {
+            <span
+              ><span>{{ destination }}</span
+              ><button
+                type="button"
+                (click)="removeDestination(destination)"
+                [attr.aria-label]="'Quitar ' + destination"
+              >
+                Quitar
+              </button></span
+            >
+          }
+        </div>
+      }
+
+      @if (errorMessage()) {
+        <p class="inline-alert" role="alert">{{ errorMessage() }}</p>
+      }
+      <div class="form-actions">
+        <a class="secondary-button" routerLink="/notifications">Cancelar</a>
+        <button type="submit" class="primary-button" [disabled]="form().submitting()">
+          {{ form().submitting() ? 'Enviando…' : 'Enviar' }}
+          @if (!form().submitting()) {
+            <app-icon name="arrow-right" />
+          }
+        </button>
+      </div>
+    </div>
+  </form>
+</section>

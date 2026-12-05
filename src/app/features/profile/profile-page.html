@@ -1,0 +1,160 @@
+<section class="profile-shell">
+  <header>
+    <p class="eyebrow">Cuenta</p>
+    <h1>Perfil</h1>
+    <p>Actualiza tus datos y administra tu acceso.</p>
+  </header>
+  <div class="profile-grid">
+    <form class="profile-form" [formRoot]="profileForm">
+      <div class="readonly-field">
+        <span>Correo</span><strong>{{ auth.user()?.email }}</strong>
+      </div>
+      <div class="two-column">
+        <div class="field">
+          <label for="profile-first-name">Nombre</label
+          ><input
+            id="profile-first-name"
+            [formField]="profileForm.firstName"
+            autocomplete="given-name"
+            [attr.aria-invalid]="
+              profileForm.firstName().touched() && profileForm.firstName().invalid()
+            "
+            [attr.aria-describedby]="
+              profileForm.firstName().touched() && profileForm.firstName().invalid()
+                ? 'profile-first-name-error'
+                : null
+            "
+          />
+          @if (profileForm.firstName().touched() && profileForm.firstName().invalid()) {
+            <p class="field-error" id="profile-first-name-error">
+              {{ profileForm.firstName().errors()[0]?.message }}
+            </p>
+          }
+        </div>
+        <div class="field">
+          <label for="profile-last-name">Apellido</label
+          ><input
+            id="profile-last-name"
+            [formField]="profileForm.lastName"
+            autocomplete="family-name"
+            [attr.aria-invalid]="
+              profileForm.lastName().touched() && profileForm.lastName().invalid()
+            "
+            [attr.aria-describedby]="
+              profileForm.lastName().touched() && profileForm.lastName().invalid()
+                ? 'profile-last-name-error'
+                : null
+            "
+          />
+          @if (profileForm.lastName().touched() && profileForm.lastName().invalid()) {
+            <p class="field-error" id="profile-last-name-error">
+              {{ profileForm.lastName().errors()[0]?.message }}
+            </p>
+          }
+        </div>
+      </div>
+      <div class="field">
+        <label for="profile-username">Usuario</label
+        ><input
+          id="profile-username"
+          [formField]="profileForm.username"
+          autocomplete="username"
+          [attr.aria-invalid]="profileForm.username().touched() && profileForm.username().invalid()"
+          [attr.aria-describedby]="
+            profileForm.username().touched() && profileForm.username().invalid()
+              ? 'profile-username-error'
+              : null
+          "
+        />
+        @if (profileForm.username().touched() && profileForm.username().invalid()) {
+          <p class="field-error" id="profile-username-error">
+            {{ profileForm.username().errors()[0]?.message }}
+          </p>
+        }
+      </div>
+      <div class="field">
+        <label for="profile-phone">Teléfono</label
+        ><input
+          id="profile-phone"
+          [formField]="profileForm.phoneNumber"
+          autocomplete="tel"
+          [attr.aria-invalid]="
+            profileForm.phoneNumber().touched() && profileForm.phoneNumber().invalid()
+          "
+          [attr.aria-describedby]="
+            profileForm.phoneNumber().touched() && profileForm.phoneNumber().invalid()
+              ? 'profile-phone-error'
+              : null
+          "
+        />
+        @if (profileForm.phoneNumber().touched() && profileForm.phoneNumber().invalid()) {
+          <p class="field-error" id="profile-phone-error">
+            {{ profileForm.phoneNumber().errors()[0]?.message }}
+          </p>
+        }
+      </div>
+      @if (errorMessage()) {
+        <p class="inline-alert" role="alert">{{ errorMessage() }}</p>
+      }
+      <div class="form-actions">
+        <button
+          type="submit"
+          class="primary-button"
+          [disabled]="saving() || !profileForm().dirty()"
+        >
+          {{ saving() ? 'Guardando…' : 'Guardar cambios' }}
+        </button>
+      </div>
+    </form>
+
+    <aside>
+      <section class="danger-panel">
+        <h2>Eliminar cuenta</h2>
+        <p>Se desactivará tu cuenta y se cerrará tu sesión.</p>
+        @if (!confirmDelete()) {
+          <button type="button" class="ghost-button danger-link" (click)="confirmDelete.set(true)">
+            Eliminar cuenta
+          </button>
+        } @else {
+          <form [formRoot]="deleteForm" class="delete-confirmation">
+            <div class="field">
+              <label for="delete-confirmation"
+                >Escribe <strong>{{ auth.user()?.username }}</strong> para confirmar</label
+              ><input
+                id="delete-confirmation"
+                [formField]="deleteForm.confirmation"
+                autocomplete="off"
+                [attr.aria-invalid]="
+                  deleteForm.confirmation().touched() && deleteForm.confirmation().invalid()
+                "
+                [attr.aria-describedby]="
+                  deleteForm.confirmation().touched() && deleteForm.confirmation().invalid()
+                    ? 'delete-confirmation-error'
+                    : null
+                "
+              />
+              @if (deleteForm.confirmation().touched() && deleteForm.confirmation().invalid()) {
+                <p class="field-error" id="delete-confirmation-error">
+                  {{ deleteForm.confirmation().errors()[0]?.message }}
+                </p>
+              }
+            </div>
+            @if (deleteError()) {
+              <p class="inline-alert" role="alert">{{ deleteError() }}</p>
+            }
+            <div class="delete-actions">
+              <button
+                type="button"
+                class="secondary-button"
+                (click)="cancelDelete()"
+                [disabled]="deleteForm().submitting()"
+              >
+                Cancelar</button
+              ><button type="submit" class="danger-button" [disabled]="saving()">Eliminar</button>
+            </div>
+          </form>
+        }
+      </section>
+    </aside>
+  </div>
+</section>
