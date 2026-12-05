@@ -3,68 +3,80 @@
 }
 
 .profile-shell {
-  width: min(100%, 78rem);
+  width: min(100%, 69rem);
   margin: 0 auto;
-  padding: clamp(2rem, 4vw, 4.5rem);
+  padding: clamp(2rem, 4vw, 2.5rem);
 }
-header h1 {
+
+.page-header {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.page-header h1 {
   margin: 0;
-  font-size: clamp(2.15rem, 4vw, 3.5rem);
-  font-weight: 620;
-  line-height: 1;
-  letter-spacing: -0.05em;
+  font-size: clamp(1.75rem, 3vw, 2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.page-subtitle {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
 }
 
 .profile-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(18rem, 0.75fr);
-  gap: clamp(2rem, 6vw, 6rem);
+  grid-template-columns: minmax(0, 2fr) minmax(17rem, 1fr);
+  gap: 2rem;
   align-items: start;
-  margin-top: 3rem;
+  margin-top: 2rem;
 }
+
 .profile-form {
   display: grid;
   gap: 1.25rem;
+  padding: 1.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
 }
-.danger-panel h2 {
-  margin: 0;
-  font-size: 1.3rem;
-  letter-spacing: -0.03em;
-}
-.danger-panel > p {
-  margin: 0.35rem 0 0;
-  color: var(--ink-muted);
-  font-size: 0.8rem;
-  line-height: 1.5;
-}
+
 .two-column {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.8rem;
+  gap: 1rem;
 }
 
 .readonly-field {
   display: flex;
-  min-height: 4rem;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.8rem 1rem;
-  border-block: 1px solid var(--line);
+  padding: 0 0 1rem;
+  border-bottom: 1px solid var(--line);
 }
+
 .readonly-field span {
   color: var(--ink-muted);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
 }
+
 .readonly-field strong {
   overflow: hidden;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
+  font-weight: 600;
   text-overflow: ellipsis;
 }
+
 .form-actions {
   display: flex;
   justify-content: flex-end;
-  padding-top: 1rem;
+  padding-top: 1.25rem;
   border-top: 1px solid var(--line);
 }
 
@@ -72,26 +84,57 @@ aside {
   display: grid;
   gap: 1rem;
 }
+
 .danger-panel {
-  padding: 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: 0.8rem;
-  background: var(--surface);
+  padding: 1.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-low);
 }
-.danger-panel {
-  border-color: #e4c6c1;
-  background: var(--danger-soft);
+
+.danger-panel h2 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
+
+.danger-subtitle {
+  margin: 0.35rem 0 0;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.danger-copy {
+  margin: 0.75rem 0 0;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
 .danger-link {
   width: 100%;
-  margin-top: 1.3rem;
-  color: var(--danger);
+  min-height: 2.65rem;
+  margin-top: 1.25rem;
+  color: var(--danger-ink);
+  background: var(--danger-soft);
+  font-weight: 600;
 }
+
+.danger-link:hover:not(:disabled) {
+  color: var(--on-primary);
+  background: var(--danger);
+}
+
 .delete-confirmation {
   display: grid;
   gap: 1rem;
-  margin-top: 1.3rem;
+  margin-top: 1.25rem;
 }
+
 .delete-actions {
   display: grid;
   grid-template-columns: 1fr 1.3fr;
@@ -101,12 +144,17 @@ aside {
 @media (max-width: 900px) {
   .profile-grid {
     grid-template-columns: 1fr;
-    margin-top: 2.5rem;
+    margin-top: 1.75rem;
   }
 }
+
 @media (max-width: 767px) {
   .profile-shell {
-    padding: 2rem 1rem 4rem;
+    padding: 1.5rem 1rem 3.5rem;
+  }
+  .profile-form,
+  .danger-panel {
+    padding: 1.25rem;
   }
   .two-column {
     grid-template-columns: 1fr;
@@ -114,6 +162,7 @@ aside {
   .readonly-field {
     align-items: flex-start;
     flex-direction: column;
+    gap: 0.25rem;
   }
   .form-actions button {
     width: 100%;
