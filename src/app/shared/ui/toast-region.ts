@@ -11,7 +11,7 @@ import { ToastService } from './toast.service';
           <button
             type="button"
             (click)="toasts.dismiss(message.id)"
-            aria-label="Dismiss notification"
+            aria-label="Close notification"
           >
             Close
           </button>
