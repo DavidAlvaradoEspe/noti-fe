@@ -8,9 +8,9 @@ _Dashboard preview with synthetic data._
 
 ## Demo & Related Project
 
+- [Live Dispatch app](https://mysitepage.me) (hosted on AWS S3 + CloudFront)
 - [Noti API source and setup instructions](https://github.com/DavidAlvaradoEspe/noti-api)
 - [Live API documentation](https://api.mysitepage.me/docs) and [readiness check](https://api.mysitepage.me/health/ready)
-- Run the frontend locally at `http://localhost:4300` using the steps below.
 
 ### Quick Try in Dispatch
 
@@ -19,15 +19,16 @@ _Dashboard preview with synthetic data._
 3. Add a recipient, enter a title and message, and select **Send**.
 4. Open **View deliveries** to inspect delivery IDs and filter by status.
 
-> The companion backend uses Amazon SES for email and simulates SMS and push. The public backend demo runs SES in sandbox mode, where email delivery is limited to verified recipients.
+> The companion backend uses Amazon SES for email and simulates SMS and push. The public demo runs SES in sandbox mode, where unverified email recipients are recorded as `FAILED`. Contact me on [LinkedIn](https://www.linkedin.com/in/david-alvarado-dev/) to verify an address.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
     Browser["Browser"] --> UI["Angular 22 · Dispatch"]
-    UI -->|"Requests under /api/v1"| Proxy["Same-origin proxy"]
-    Proxy -->|"Requests under /v1"| API["FastAPI · Noti API"]
+    UI -->|"Production: https://api.mysitepage.me/v1"| API["FastAPI · Noti API"]
+    UI -->|"Local dev: /api/v1"| Proxy["Dev proxy"]
+    Proxy -->|"/v1"| API
     OpenAPI["OpenAPI snapshot"] -->|openapi-typescript| Types["Generated TypeScript types"]
     Types --> UI
 ```
@@ -61,7 +62,7 @@ npm start
 
 Open `http://localhost:4300`. The development proxy forwards `/api/v1/*` to the backend as `/v1/*`.
 
-For a production build, run `npm run build`. Serve the browser assets with an SPA route fallback and configure the host to forward `/api/v1/*` to the API with the same path rewrite.
+For a production build, run `npm run build`. Angular replaces `src/environments/environment.ts` with `src/environments/environment.prod.ts` (`https://api.mysitepage.me/v1`). Serve `dist/noti-fe/browser` as static assets (for example, on AWS S3 + CloudFront with OAC) with an SPA fallback to `/index.html` for `403`/`404` responses.
 
 ## How to Run the Tests
 
@@ -88,7 +89,6 @@ npm run test:e2e
 
 ## Areas to Improve
 
-- Serve a hosted frontend preview alongside the public API.
 - Add server-side delivery pagination and filtering when supported by the API. The current client paginates the deliveries embedded in each notification response.
 
 ## Project Structure
@@ -98,11 +98,13 @@ npm run test:e2e
 ├── contracts/           # Versioned OpenAPI snapshot
 ├── docs/                # Architecture notes and dashboard preview
 ├── public/              # Static assets and bundled fonts
-├── src/app/
-│   ├── core/            # Auth, API configuration, generated types, and HTTP clients
-│   ├── features/        # Registration, notifications, and profile screens
-│   ├── layouts/         # Authenticated workspace shell
-│   └── shared/          # Domain policies, form validation, and UI primitives
+├── src/
+│   ├── app/
+│   │   ├── core/        # Auth, API configuration, generated types, and HTTP clients
+│   │   ├── features/    # Registration, notifications, and profile screens
+│   │   ├── layouts/     # Authenticated workspace shell
+│   │   └── shared/      # Domain policies, form validation, and UI primitives
+│   └── environments/    # Development and production API base URLs
 ├── tests/               # Playwright browser tests
 └── tools/contracts/     # OpenAPI type-generation toolchain
 ```
@@ -117,7 +119,7 @@ npm run test:e2e
 | `/compose`       | Create a notification                             |
 | `/profile`       | Manage account details and deactivate the account |
 
-The API base path is configured in [`app-config.ts`](src/app/core/config/app-config.ts). The local backend target and path rewrite are defined in [`proxy.conf.json`](proxy.conf.json).
+The API base URL is configured in [`environment.ts`](src/environments/environment.ts) (local `/api/v1`) and [`environment.prod.ts`](src/environments/environment.prod.ts) (`https://api.mysitepage.me/v1`), injected via [`app-config.ts`](src/app/core/config/app-config.ts). The local backend target and path rewrite are defined in [`proxy.conf.json`](proxy.conf.json).
 
 ## Development Approach
 
