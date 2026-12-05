@@ -3,12 +3,18 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   catchError,
+  defaultIfEmpty,
+  defer,
+  EMPTY,
+  filter,
   finalize,
   map,
   Observable,
   of,
   shareReplay,
+  Subject,
   switchMap,
+  takeUntil,
   tap,
   throwError,
 } from 'rxjs';
@@ -22,10 +28,6 @@ import {
   UserUpdate,
 } from '../http/api-models';
 
-interface JwtPayload {
-  readonly exp?: unknown;
-}
-
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
@@ -35,6 +37,8 @@ export class AuthService {
   private readonly accessToken = signal<string | null>(null);
   private readonly currentUser = signal<UserPrivate | null>(null);
   private expiryTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly sessionChanged = new Subject<void>();
+  private generation = 0;
   private restoreRequest: Observable<boolean> | null = null;
 
   readonly user = this.currentUser.asReadonly();
@@ -48,16 +52,27 @@ export class AuthService {
     const body = new HttpParams().set('username', email).set('password', password);
     const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
 
-    return this.http
-      .post<TokenResponse>(`${this.config.apiBaseUrl}/auth/token`, body.toString(), { headers })
-      .pipe(
-        tap((response) => this.setAccessToken(response.access_token)),
-        switchMap(() => this.fetchCurrentUser()),
-        catchError((error: unknown) => {
-          this.clearSession();
-          return throwError(() => error);
-        }),
-      );
+    return defer(() => {
+      this.clearSession();
+      let generation = this.generation;
+      return this.http
+        .post<TokenResponse>(`${this.config.apiBaseUrl}/auth/token`, body.toString(), { headers })
+        .pipe(
+          filter(() => generation === this.generation),
+          switchMap((response) => {
+            this.setAccessToken(response.access_token);
+            generation = this.generation;
+            return this.fetchCurrentUser();
+          }),
+          catchError((error: unknown) => {
+            if (generation !== this.generation) {
+              return EMPTY;
+            }
+            this.clearSession();
+            return throwError(() => error);
+          }),
+        );
+    });
   }
 
   register(input: UserCreate): Observable<UserPrivate> {
@@ -80,44 +95,69 @@ export class AuthService {
     }
 
     if (!this.restoreRequest) {
-      this.restoreRequest = this.fetchCurrentUser().pipe(
+      const generation = this.generation;
+      const request = defer(() =>
+        generation === this.generation ? this.fetchCurrentUser() : EMPTY,
+      ).pipe(
         map(() => true),
+        defaultIfEmpty(false),
         catchError(() => {
-          this.clearSession();
+          if (generation === this.generation) {
+            this.clearSession();
+          }
           return of(false);
         }),
         finalize(() => {
-          this.restoreRequest = null;
+          if (this.restoreRequest === request) {
+            this.restoreRequest = null;
+          }
         }),
-        shareReplay({ bufferSize: 1, refCount: false }),
+        shareReplay({ bufferSize: 1, refCount: true }),
       );
+      this.restoreRequest = request;
     }
 
     return this.restoreRequest;
   }
 
   updateProfile(input: UserUpdate): Observable<UserPrivate> {
-    const user = this.currentUser();
-    if (!user) {
-      return throwError(() => new Error('No hay una sesión activa'));
-    }
+    const generation = this.generation;
+    return defer(() => {
+      if (generation !== this.generation) {
+        return EMPTY;
+      }
+      const user = this.currentUser();
+      if (!user) {
+        return throwError(() => new Error('No hay una sesión activa'));
+      }
 
-    return this.http
-      .patch<UserPrivate>(`${this.config.apiBaseUrl}/users/${user.id}`, input)
-      .pipe(tap((updated) => this.currentUser.set(updated)));
+      return this.http.patch<UserPrivate>(`${this.config.apiBaseUrl}/users/${user.id}`, input).pipe(
+        takeUntil(this.sessionChanged),
+        tap((updated) => this.currentUser.set(updated)),
+      );
+    });
   }
 
   deleteAccount(): Observable<void> {
-    const user = this.currentUser();
-    if (!user) {
-      return throwError(() => new Error('No hay una sesión activa'));
-    }
+    const generation = this.generation;
+    return defer(() => {
+      if (generation !== this.generation) {
+        return EMPTY;
+      }
+      const user = this.currentUser();
+      if (!user) {
+        return throwError(() => new Error('No hay una sesión activa'));
+      }
 
-    return this.http.delete<void>(`${this.config.apiBaseUrl}/users/${user.id}`).pipe(
-      tap(() => {
-        this.clearSession();
-      }),
-    );
+      return this.http.delete<void>(`${this.config.apiBaseUrl}/users/${user.id}`).pipe(
+        filter(() => generation === this.generation),
+        tap(() => this.clearSession()),
+      );
+    });
+  }
+
+  sessionGeneration(): number {
+    return this.generation;
   }
 
   tokenSnapshot(): string | null {
@@ -138,9 +178,10 @@ export class AuthService {
   }
 
   private fetchCurrentUser(): Observable<UserPrivate> {
-    return this.http
-      .get<UserPrivate>(`${this.config.apiBaseUrl}/users/me`)
-      .pipe(tap((user) => this.currentUser.set(user)));
+    return this.http.get<UserPrivate>(`${this.config.apiBaseUrl}/users/me`).pipe(
+      takeUntil(this.sessionChanged),
+      tap((user) => this.currentUser.set(user)),
+    );
   }
 
   private setAccessToken(token: string): void {
@@ -150,10 +191,26 @@ export class AuthService {
       throw new Error('El token de acceso no es válido o ya venció');
     }
 
+    this.invalidateRequests();
     this.accessToken.set(token);
     this.storeAccessToken(token);
-    const delay = expiresAt - Date.now();
-    this.expiryTimer = setTimeout(() => this.expireSession(), delay);
+    this.scheduleExpiry(expiresAt, this.generation);
+  }
+
+  private scheduleExpiry(expiresAt: number, generation: number): void {
+    this.expiryTimer = setTimeout(
+      () => {
+        if (generation !== this.generation) {
+          return;
+        }
+        if (expiresAt <= Date.now()) {
+          this.expireSession();
+        } else {
+          this.scheduleExpiry(expiresAt, generation);
+        }
+      },
+      Math.min(Math.max(0, expiresAt - Date.now()), 2_147_483_647),
+    );
   }
 
   private restoreAccessToken(): void {
@@ -185,18 +242,30 @@ export class AuthService {
   }
 
   private readExpiry(token: string): number | null {
+    const segments = token.split('.');
+    if (segments.length !== 3 || segments.some((segment) => !/^[A-Za-z0-9_-]+$/.test(segment))) {
+      return null;
+    }
+
     try {
-      const encodedPayload = token.split('.')[1];
-      if (!encodedPayload) {
+      const [header, payload] = segments.map((segment) =>
+        atob(segment.replace(/-/g, '+').replace(/_/g, '/')),
+      );
+      const algorithm: unknown = JSON.parse(header)?.alg;
+      const exp: unknown = JSON.parse(payload)?.exp;
+      if (typeof algorithm !== 'string' || !algorithm || algorithm.toLowerCase() === 'none') {
         return null;
       }
-      const normalized = encodedPayload.replace(/-/g, '+').replace(/_/g, '/');
-      const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '=');
-      const payload = JSON.parse(atob(padded)) as JwtPayload;
-      return typeof payload.exp === 'number' ? payload.exp * 1000 : null;
+      return typeof exp === 'number' && Number.isFinite(exp * 1000) ? exp * 1000 : null;
     } catch {
       return null;
     }
+  }
+
+  private invalidateRequests(): void {
+    this.generation += 1;
+    this.restoreRequest = null;
+    this.sessionChanged.next();
   }
 
   private clearSession(): void {
@@ -204,6 +273,7 @@ export class AuthService {
     this.removeStoredAccessToken();
     this.accessToken.set(null);
     this.currentUser.set(null);
+    this.invalidateRequests();
   }
 
   private clearExpiryTimer(): void {

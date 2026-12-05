@@ -8,9 +8,10 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const auth = inject(AuthService);
   const config = inject(APP_CONFIG);
   const token = auth.tokenSnapshot();
+  const generation = auth.sessionGeneration();
   const isApiRequest =
     request.url.startsWith(`${config.apiBaseUrl}/`) &&
-    request.url !== `${config.apiBaseUrl}/auth/password-check`;
+    !request.url.startsWith(`${config.apiBaseUrl}/auth/`);
 
   const authorizedRequest =
     isApiRequest && token
@@ -19,7 +20,13 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
 
   return next(authorizedRequest).pipe(
     catchError((error: unknown) => {
-      if (isApiRequest && token && error instanceof HttpErrorResponse && error.status === 401) {
+      if (
+        isApiRequest &&
+        token &&
+        generation === auth.sessionGeneration() &&
+        error instanceof HttpErrorResponse &&
+        error.status === 401
+      ) {
         auth.expireSession();
       }
       return throwError(() => error);
