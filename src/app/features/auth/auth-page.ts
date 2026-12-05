@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   inject,
+  linkedSignal,
   Resource,
   signal,
 } from '@angular/core';
@@ -55,6 +56,10 @@ export class AuthPage {
     repeatPassword: '',
   });
   private passwordCheck?: Resource<{ password: string; compromised: boolean } | undefined>;
+  private readonly passwordWarningDismissed = linkedSignal({
+    source: computed(() => this.registrationModel().password),
+    computation: () => false,
+  });
 
   protected readonly togglePassword = (visible: boolean): boolean => !visible;
 
@@ -82,7 +87,10 @@ export class AuthPage {
     },
   );
 
-  protected readonly compromisedPassword = computed(() => {
+  protected readonly showPasswordWarning = computed(() => {
+    if (this.passwordWarningDismissed()) {
+      return false;
+    }
     const check = this.passwordCheck;
     const password = this.registrationModel().password;
     if (!check?.hasValue()) {
@@ -91,6 +99,10 @@ export class AuthPage {
     const result = check.value();
     return result?.password === password && result.compromised === true;
   });
+
+  protected dismissPasswordWarning(): void {
+    this.passwordWarningDismissed.set(true);
+  }
 
   protected readonly registrationForm = form(
     this.registrationModel,

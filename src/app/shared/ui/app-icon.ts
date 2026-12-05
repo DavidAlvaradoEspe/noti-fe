@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 export type IconName =
   | 'archive'
   | 'arrow-right'
+  | 'close'
   | 'compose'
   | 'email'
   | 'eye'
@@ -29,6 +30,9 @@ export type IconName =
         }
         @case ('arrow-right') {
           <path d="M5 12h14M14 7l5 5-5 5" />
+        }
+        @case ('close') {
+          <path d="M6 6l12 12M18 6 6 18" />
         }
         @case ('compose') {
           <path d="M4 20h4l11-11-4-4L4 16v4ZM13.5 6.5l4 4M12 20h8" />

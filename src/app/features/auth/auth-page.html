@@ -1,321 +1,313 @@
 <main class="auth-shell">
-  <section class="intro-panel" aria-labelledby="intro-title">
+  <section class="form-panel" aria-labelledby="auth-title">
     <a class="brand" routerLink="/" aria-label="Dispatch home">
       <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
       Dispatch
     </a>
-    <div class="intro-copy">
-      <p class="eyebrow">Notifications</p>
-      <h1 id="intro-title">Send. Track. Done.</h1>
-      <p>Email, SMS, and push in one workspace.</p>
-    </div>
-    <p class="session-note">Your session is limited to this tab.</p>
-  </section>
-
-  <section class="form-panel">
-    <div class="form-wrap">
-      @if (mode() === 'login') {
-        <div class="form-heading">
-          <p class="eyebrow">Welcome</p>
-          <h2>Sign in</h2>
-        </div>
-        @if (sessionExpired()) {
-          <p class="notice" role="status">Your session expired. Sign in again.</p>
-        }
-        @if (justRegistered()) {
-          <p class="notice notice--success" role="status">
-            Your account is ready. You can now sign in.
-          </p>
-        }
-        <form [formRoot]="loginForm">
-          <div class="field">
-            <label for="login-email">Email</label>
-            <input
-              id="login-email"
-              type="email"
-              [formField]="loginForm.email"
-              autocomplete="email"
-              placeholder="you@example.com"
-              [attr.aria-describedby]="
-                loginForm.email().touched() && loginForm.email().invalid()
-                  ? 'login-email-error'
-                  : null
-              "
-              [attr.aria-invalid]="loginForm.email().touched() && loginForm.email().invalid()"
-            />
-            @if (loginForm.email().touched() && loginForm.email().invalid()) {
-              <p class="field-error" id="login-email-error">
-                {{ loginForm.email().errors()[0]?.message }}
-              </p>
-            }
-          </div>
-          <div class="field">
-            <label for="login-password">Password</label>
-            <div class="password-input">
-              <input
-                id="login-password"
-                [type]="showLoginPassword() ? 'text' : 'password'"
-                [formField]="loginForm.password"
-                autocomplete="current-password"
-                [attr.aria-describedby]="
-                  loginForm.password().touched() && loginForm.password().invalid()
-                    ? 'login-password-error'
-                    : null
-                "
-                [attr.aria-invalid]="
-                  loginForm.password().touched() && loginForm.password().invalid()
-                "
-              />
-              <button
-                type="button"
-                class="password-toggle"
-                aria-controls="login-password"
-                [attr.aria-label]="showLoginPassword() ? 'Hide password' : 'Show password'"
-                (click)="showLoginPassword.update(togglePassword)"
-              >
-                <app-icon [name]="showLoginPassword() ? 'eye-off' : 'eye'" />
-              </button>
-            </div>
-            @if (loginForm.password().touched() && loginForm.password().invalid()) {
-              <p class="field-error" id="login-password-error">
-                {{ loginForm.password().errors()[0]?.message }}
-              </p>
-            }
-          </div>
-          @if (errorMessage()) {
-            <p class="inline-alert" role="alert">{{ errorMessage() }}</p>
-          }
-          <button
-            type="submit"
-            class="primary-button submit-button"
-            [disabled]="loginForm().submitting()"
-          >
-            {{ loginForm().submitting() ? 'Signing in…' : 'Sign in' }}
-            @if (!loginForm().submitting()) {
-              <app-icon name="arrow-right" />
-            }
-          </button>
-        </form>
-        <p class="switch-copy">Need an account? <a routerLink="/register">Create account</a></p>
-      } @else {
-        <div class="form-heading">
-          <p class="eyebrow">New account</p>
-          <h2>Create account</h2>
-        </div>
-        <form [formRoot]="registrationForm">
-          <div class="two-column">
-            <div class="field">
-              <label for="first-name">First name</label
-              ><input
-                id="first-name"
-                [formField]="registrationForm.firstName"
-                autocomplete="given-name"
-                [attr.aria-invalid]="
-                  registrationForm.firstName().touched() && registrationForm.firstName().invalid()
-                "
-                [attr.aria-describedby]="
-                  registrationForm.firstName().touched() && registrationForm.firstName().invalid()
-                    ? 'first-name-error'
-                    : null
-                "
-              />
-              @if (
-                registrationForm.firstName().touched() && registrationForm.firstName().invalid()
-              ) {
-                <p class="field-error" id="first-name-error">
-                  {{ registrationForm.firstName().errors()[0]?.message }}
-                </p>
-              }
-            </div>
-            <div class="field">
-              <label for="last-name">Last name</label
-              ><input
-                id="last-name"
-                [formField]="registrationForm.lastName"
-                autocomplete="family-name"
-                [attr.aria-invalid]="
-                  registrationForm.lastName().touched() && registrationForm.lastName().invalid()
-                "
-                [attr.aria-describedby]="
-                  registrationForm.lastName().touched() && registrationForm.lastName().invalid()
-                    ? 'last-name-error'
-                    : null
-                "
-              />
-              @if (registrationForm.lastName().touched() && registrationForm.lastName().invalid()) {
-                <p class="field-error" id="last-name-error">
-                  {{ registrationForm.lastName().errors()[0]?.message }}
-                </p>
-              }
-            </div>
-          </div>
-          <div class="field">
-            <label for="username">Username</label
-            ><input
-              id="username"
-              [formField]="registrationForm.username"
-              autocomplete="username"
-              [attr.aria-invalid]="
-                registrationForm.username().touched() && registrationForm.username().invalid()
-              "
-              [attr.aria-describedby]="
-                registrationForm.username().touched() && registrationForm.username().invalid()
-                  ? 'username-error'
-                  : null
-              "
-            />
-            @if (registrationForm.username().touched() && registrationForm.username().invalid()) {
-              <p class="field-error" id="username-error">
-                {{ registrationForm.username().errors()[0]?.message }}
-              </p>
-            }
-            <p class="field-hint">Use 4 to 50 characters.</p>
-          </div>
-          <div class="field">
-            <label for="register-email">Email</label
-            ><input
-              id="register-email"
-              type="email"
-              [formField]="registrationForm.email"
-              autocomplete="email"
-              [attr.aria-invalid]="
-                registrationForm.email().touched() && registrationForm.email().invalid()
-              "
-              [attr.aria-describedby]="
-                registrationForm.email().touched() && registrationForm.email().invalid()
-                  ? 'register-email-error'
-                  : null
-              "
-            />
-            @if (registrationForm.email().touched() && registrationForm.email().invalid()) {
-              <p class="field-error" id="register-email-error">
-                {{ registrationForm.email().errors()[0]?.message }}
-              </p>
-            }
-          </div>
-          <div class="field">
-            <label for="phone-number">Phone</label
-            ><input
-              id="phone-number"
-              type="tel"
-              [formField]="registrationForm.phoneNumber"
-              autocomplete="tel"
-              [attr.aria-invalid]="
-                registrationForm.phoneNumber().touched() && registrationForm.phoneNumber().invalid()
-              "
-              [attr.aria-describedby]="
-                registrationForm.phoneNumber().touched() && registrationForm.phoneNumber().invalid()
-                  ? 'phone-number-error'
-                  : null
-              "
-            />
-            @if (
-              registrationForm.phoneNumber().touched() && registrationForm.phoneNumber().invalid()
-            ) {
-              <p class="field-error" id="phone-number-error">
-                {{ registrationForm.phoneNumber().errors()[0]?.message }}
-              </p>
-            }
-          </div>
-          <div class="field">
-            <label for="register-password">Password</label>
-            <div class="password-input">
-              <input
-                id="register-password"
-                [type]="showRegistrationPassword() ? 'text' : 'password'"
-                [formField]="registrationForm.password"
-                autocomplete="new-password"
-                [attr.aria-describedby]="
-                  registrationForm.password().touched() && registrationForm.password().invalid()
-                    ? 'register-password-error'
-                    : compromisedPassword()
-                      ? 'password-breach-warning'
-                      : null
-                "
-                [attr.aria-invalid]="
-                  registrationForm.password().touched() && registrationForm.password().invalid()
-                "
-              />
-              <button
-                type="button"
-                class="password-toggle"
-                aria-controls="register-password"
-                [attr.aria-label]="showRegistrationPassword() ? 'Hide password' : 'Show password'"
-                (click)="showRegistrationPassword.update(togglePassword)"
-              >
-                <app-icon [name]="showRegistrationPassword() ? 'eye-off' : 'eye'" />
-              </button>
-            </div>
-            @if (registrationForm.password().touched() && registrationForm.password().invalid()) {
-              <p class="field-error" id="register-password-error">
-                {{ registrationForm.password().errors()[0]?.message }}
-              </p>
-            }
-            <div role="status">
-              @if (compromisedPassword()) {
-                <p id="password-breach-warning" class="notice">
-                  This password appeared in a data breach. Choose a different password.
-                </p>
-              }
-            </div>
-            <p class="field-hint">Use 8 to 128 characters.</p>
-          </div>
-          <div class="field">
-            <label for="repeat-password">Confirm password</label>
-            <div class="password-input">
-              <input
-                id="repeat-password"
-                [type]="showRepeatPassword() ? 'text' : 'password'"
-                [formField]="registrationForm.repeatPassword"
-                autocomplete="new-password"
-                [attr.aria-describedby]="
-                  registrationForm.repeatPassword().touched() &&
-                  registrationForm.repeatPassword().invalid()
-                    ? 'repeat-password-error'
-                    : null
-                "
-                [attr.aria-invalid]="
-                  registrationForm.repeatPassword().touched() &&
-                  registrationForm.repeatPassword().invalid()
-                "
-              />
-              <button
-                type="button"
-                class="password-toggle"
-                aria-controls="repeat-password"
-                [attr.aria-label]="
-                  showRepeatPassword() ? 'Hide password confirmation' : 'Show password confirmation'
-                "
-                (click)="showRepeatPassword.update(togglePassword)"
-              >
-                <app-icon [name]="showRepeatPassword() ? 'eye-off' : 'eye'" />
-              </button>
-            </div>
-            @if (
-              registrationForm.repeatPassword().touched() &&
-              registrationForm.repeatPassword().invalid()
-            ) {
-              <p class="field-error" id="repeat-password-error">
-                {{ registrationForm.repeatPassword().errors()[0]?.message }}
-              </p>
-            }
-          </div>
-          @if (errorMessage()) {
-            <p class="inline-alert" role="alert">{{ errorMessage() }}</p>
-          }
-          <button
-            type="submit"
-            class="primary-button submit-button"
-            [disabled]="registrationForm().submitting()"
-          >
-            {{ registrationForm().submitting() ? 'Creating account…' : 'Create account' }}
-            @if (!registrationForm().submitting()) {
-              <app-icon name="arrow-right" />
-            }
-          </button>
-        </form>
-        <p class="switch-copy">Already have an account? <a routerLink="/login">Sign in</a></p>
+    @if (mode() === 'login') {
+      <h1 id="auth-title">Sign in</h1>
+      @if (sessionExpired()) {
+        <p class="notice" role="status">Your session expired. Sign in again.</p>
       }
-    </div>
+      @if (justRegistered()) {
+        <p class="notice notice--success" role="status">
+          Your account is ready. You can now sign in.
+        </p>
+      }
+      <form [formRoot]="loginForm">
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input
+            id="login-email"
+            type="email"
+            [formField]="loginForm.email"
+            autocomplete="email"
+            placeholder="you@example.com"
+            [attr.aria-describedby]="
+              loginForm.email().touched() && loginForm.email().invalid()
+                ? 'login-email-error'
+                : null
+            "
+            [attr.aria-invalid]="loginForm.email().touched() && loginForm.email().invalid()"
+          />
+          @if (loginForm.email().touched() && loginForm.email().invalid()) {
+            <p class="field-error" id="login-email-error">
+              {{ loginForm.email().errors()[0]?.message }}
+            </p>
+          }
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <div class="password-input">
+            <input
+              id="login-password"
+              [type]="showLoginPassword() ? 'text' : 'password'"
+              [formField]="loginForm.password"
+              autocomplete="current-password"
+              [attr.aria-describedby]="
+                loginForm.password().touched() && loginForm.password().invalid()
+                  ? 'login-password-error'
+                  : null
+              "
+              [attr.aria-invalid]="loginForm.password().touched() && loginForm.password().invalid()"
+            />
+            <button
+              type="button"
+              class="password-toggle"
+              aria-controls="login-password"
+              [attr.aria-label]="showLoginPassword() ? 'Hide password' : 'Show password'"
+              (click)="showLoginPassword.update(togglePassword)"
+            >
+              <app-icon [name]="showLoginPassword() ? 'eye-off' : 'eye'" />
+            </button>
+          </div>
+          @if (loginForm.password().touched() && loginForm.password().invalid()) {
+            <p class="field-error" id="login-password-error">
+              {{ loginForm.password().errors()[0]?.message }}
+            </p>
+          }
+        </div>
+        @if (errorMessage()) {
+          <p class="inline-alert" role="alert">{{ errorMessage() }}</p>
+        }
+        <button
+          type="submit"
+          class="primary-button submit-button"
+          [disabled]="loginForm().submitting()"
+        >
+          {{ loginForm().submitting() ? 'Signing in…' : 'Sign in' }}
+          @if (!loginForm().submitting()) {
+            <app-icon name="arrow-right" />
+          }
+        </button>
+      </form>
+      <p class="switch-copy">Need an account? <a routerLink="/register">Create account</a></p>
+    } @else {
+      <h1 id="auth-title">Create account</h1>
+      <form [formRoot]="registrationForm">
+        <div class="two-column">
+          <div class="field">
+            <label for="first-name">First name</label
+            ><input
+              id="first-name"
+              [formField]="registrationForm.firstName"
+              autocomplete="given-name"
+              [attr.aria-invalid]="
+                registrationForm.firstName().touched() && registrationForm.firstName().invalid()
+              "
+              [attr.aria-describedby]="
+                registrationForm.firstName().touched() && registrationForm.firstName().invalid()
+                  ? 'first-name-error'
+                  : null
+              "
+            />
+            @if (registrationForm.firstName().touched() && registrationForm.firstName().invalid()) {
+              <p class="field-error" id="first-name-error">
+                {{ registrationForm.firstName().errors()[0]?.message }}
+              </p>
+            }
+          </div>
+          <div class="field">
+            <label for="last-name">Last name</label
+            ><input
+              id="last-name"
+              [formField]="registrationForm.lastName"
+              autocomplete="family-name"
+              [attr.aria-invalid]="
+                registrationForm.lastName().touched() && registrationForm.lastName().invalid()
+              "
+              [attr.aria-describedby]="
+                registrationForm.lastName().touched() && registrationForm.lastName().invalid()
+                  ? 'last-name-error'
+                  : null
+              "
+            />
+            @if (registrationForm.lastName().touched() && registrationForm.lastName().invalid()) {
+              <p class="field-error" id="last-name-error">
+                {{ registrationForm.lastName().errors()[0]?.message }}
+              </p>
+            }
+          </div>
+        </div>
+        <div class="field">
+          <label for="username">Username</label
+          ><input
+            id="username"
+            [formField]="registrationForm.username"
+            autocomplete="username"
+            [attr.aria-invalid]="
+              registrationForm.username().touched() && registrationForm.username().invalid()
+            "
+            [attr.aria-describedby]="
+              registrationForm.username().touched() && registrationForm.username().invalid()
+                ? 'username-error'
+                : null
+            "
+          />
+          @if (registrationForm.username().touched() && registrationForm.username().invalid()) {
+            <p class="field-error" id="username-error">
+              {{ registrationForm.username().errors()[0]?.message }}
+            </p>
+          }
+          <p class="field-hint">Use 4 to 50 characters.</p>
+        </div>
+        <div class="field">
+          <label for="register-email">Email</label
+          ><input
+            id="register-email"
+            type="email"
+            [formField]="registrationForm.email"
+            autocomplete="email"
+            [attr.aria-invalid]="
+              registrationForm.email().touched() && registrationForm.email().invalid()
+            "
+            [attr.aria-describedby]="
+              registrationForm.email().touched() && registrationForm.email().invalid()
+                ? 'register-email-error'
+                : null
+            "
+          />
+          @if (registrationForm.email().touched() && registrationForm.email().invalid()) {
+            <p class="field-error" id="register-email-error">
+              {{ registrationForm.email().errors()[0]?.message }}
+            </p>
+          }
+        </div>
+        <div class="field">
+          <label for="phone-number">Phone</label
+          ><input
+            id="phone-number"
+            type="tel"
+            [formField]="registrationForm.phoneNumber"
+            autocomplete="tel"
+            [attr.aria-invalid]="
+              registrationForm.phoneNumber().touched() && registrationForm.phoneNumber().invalid()
+            "
+            [attr.aria-describedby]="
+              registrationForm.phoneNumber().touched() && registrationForm.phoneNumber().invalid()
+                ? 'phone-number-error'
+                : null
+            "
+          />
+          @if (
+            registrationForm.phoneNumber().touched() && registrationForm.phoneNumber().invalid()
+          ) {
+            <p class="field-error" id="phone-number-error">
+              {{ registrationForm.phoneNumber().errors()[0]?.message }}
+            </p>
+          }
+        </div>
+        <div class="field">
+          <label for="register-password">Password</label>
+          <div class="password-input">
+            <input
+              id="register-password"
+              #registerPassword
+              [type]="showRegistrationPassword() ? 'text' : 'password'"
+              [formField]="registrationForm.password"
+              autocomplete="new-password"
+              [attr.aria-describedby]="
+                registrationForm.password().touched() && registrationForm.password().invalid()
+                  ? 'register-password-error'
+                  : showPasswordWarning()
+                    ? 'password-breach-warning'
+                    : null
+              "
+              [attr.aria-invalid]="
+                registrationForm.password().touched() && registrationForm.password().invalid()
+              "
+            />
+            <button
+              type="button"
+              class="password-toggle"
+              aria-controls="register-password"
+              [attr.aria-label]="showRegistrationPassword() ? 'Hide password' : 'Show password'"
+              (click)="showRegistrationPassword.update(togglePassword)"
+            >
+              <app-icon [name]="showRegistrationPassword() ? 'eye-off' : 'eye'" />
+            </button>
+          </div>
+          @if (registrationForm.password().touched() && registrationForm.password().invalid()) {
+            <p class="field-error" id="register-password-error">
+              {{ registrationForm.password().errors()[0]?.message }}
+            </p>
+          }
+          <div class="breach-notice" [class.notice]="showPasswordWarning()">
+            <div role="status">
+              @if (showPasswordWarning()) {
+                <p id="password-breach-warning">
+                  This password was found in a known data breach. You can still create your account.
+                </p>
+              }
+            </div>
+            @if (showPasswordWarning()) {
+              <button
+                type="button"
+                class="breach-notice-close"
+                aria-label="Close password warning"
+                (click)="dismissPasswordWarning(); registerPassword.focus()"
+              >
+                <app-icon name="close" />
+              </button>
+            }
+          </div>
+          <p class="field-hint">Use 8 to 128 characters.</p>
+        </div>
+        <div class="field">
+          <label for="repeat-password">Confirm password</label>
+          <div class="password-input">
+            <input
+              id="repeat-password"
+              [type]="showRepeatPassword() ? 'text' : 'password'"
+              [formField]="registrationForm.repeatPassword"
+              autocomplete="new-password"
+              [attr.aria-describedby]="
+                registrationForm.repeatPassword().touched() &&
+                registrationForm.repeatPassword().invalid()
+                  ? 'repeat-password-error'
+                  : null
+              "
+              [attr.aria-invalid]="
+                registrationForm.repeatPassword().touched() &&
+                registrationForm.repeatPassword().invalid()
+              "
+            />
+            <button
+              type="button"
+              class="password-toggle"
+              aria-controls="repeat-password"
+              [attr.aria-label]="
+                showRepeatPassword() ? 'Hide password confirmation' : 'Show password confirmation'
+              "
+              (click)="showRepeatPassword.update(togglePassword)"
+            >
+              <app-icon [name]="showRepeatPassword() ? 'eye-off' : 'eye'" />
+            </button>
+          </div>
+          @if (
+            registrationForm.repeatPassword().touched() &&
+            registrationForm.repeatPassword().invalid()
+          ) {
+            <p class="field-error" id="repeat-password-error">
+              {{ registrationForm.repeatPassword().errors()[0]?.message }}
+            </p>
+          }
+        </div>
+        @if (errorMessage()) {
+          <p class="inline-alert" role="alert">{{ errorMessage() }}</p>
+        }
+        <button
+          type="submit"
+          class="primary-button submit-button"
+          [disabled]="registrationForm().submitting()"
+        >
+          {{ registrationForm().submitting() ? 'Creating account…' : 'Create account' }}
+          @if (!registrationForm().submitting()) {
+            <app-icon name="arrow-right" />
+          }
+        </button>
+      </form>
+      <p class="switch-copy">Already have an account? <a routerLink="/login">Sign in</a></p>
+    }
   </section>
 </main>
