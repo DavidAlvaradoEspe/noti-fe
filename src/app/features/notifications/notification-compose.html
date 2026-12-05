@@ -1,16 +1,16 @@
 <section class="compose-shell">
   <header>
     <div>
-      <p class="eyebrow">Nueva notificación</p>
-      <h1>Redactar</h1>
-      <p>Elige un canal y agrega los destinatarios.</p>
+      <p class="eyebrow">New notification</p>
+      <h1>Compose</h1>
+      <p>Choose a channel and add recipients.</p>
     </div>
   </header>
 
   <form [formRoot]="form">
     <div class="editor-column">
       <fieldset class="channel-fieldset">
-        <legend>Canal</legend>
+        <legend>Channel</legend>
         <div class="channel-options">
           <label [class.selected]="form.channel().value() === 'EMAIL'">
             <input
@@ -20,7 +20,7 @@
               value="EMAIL"
             />
             <span class="channel-icon"><app-icon name="email" /></span
-            ><span><strong>Correo</strong><small>Dirección de correo</small></span>
+            ><span><strong>Email</strong><small>Email address</small></span>
           </label>
           <label [class.selected]="form.channel().value() === 'SMS'">
             <input
@@ -30,7 +30,7 @@
               value="SMS"
             />
             <span class="channel-icon"><app-icon name="sms" /></span
-            ><span><strong>SMS</strong><small>Número de teléfono</small></span>
+            ><span><strong>SMS</strong><small>Phone number</small></span>
           </label>
           <label [class.selected]="form.channel().value() === 'PUSH'">
             <input
@@ -40,17 +40,17 @@
               value="PUSH"
             />
             <span class="channel-icon"><app-icon name="push" /></span
-            ><span><strong>Push</strong><small>Token del dispositivo</small></span>
+            ><span><strong>Push</strong><small>Device token</small></span>
           </label>
         </div>
       </fieldset>
 
       <div class="field">
-        <label for="notification-title">Título</label>
+        <label for="notification-title">Title</label>
         <input
           id="notification-title"
           [formField]="form.title"
-          placeholder="Asunto breve"
+          placeholder="Short subject"
           [attr.aria-invalid]="form.title().touched() && form.title().invalid()"
           [attr.aria-describedby]="
             form.title().touched() && form.title().invalid() ? 'notification-title-error' : null
@@ -66,11 +66,11 @@
       </div>
 
       <div class="field">
-        <label for="notification-content">Mensaje</label>
+        <label for="notification-content">Message</label>
         <textarea
           id="notification-content"
           [formField]="form.content"
-          placeholder="Escribe el mensaje."
+          placeholder="Write your message."
           [attr.aria-invalid]="form.content().touched() && form.content().invalid()"
           [attr.aria-describedby]="
             form.content().touched() && form.content().invalid()
@@ -105,7 +105,7 @@
                 : 'destination-help'
             "
           />
-          <button type="button" class="secondary-button" (click)="addDestination()">Agregar</button>
+          <button type="button" class="secondary-button" (click)="addDestination()">Add</button>
         </div>
         @if (
           destinationError() || (form.destinations().touched() && form.destinations().invalid())
@@ -114,21 +114,21 @@
             {{ destinationError() ?? form.destinations().errors()[0]?.message }}
           </p>
         } @else {
-          <p id="destination-help" class="field-hint">Presiona Enter o Agregar.</p>
+          <p id="destination-help" class="field-hint">Press Enter or select Add.</p>
         }
       </div>
 
       @if (form.destinations().value().length > 0) {
-        <div class="destination-list" aria-label="Destinatarios">
+        <div class="destination-list" aria-label="Recipients">
           @for (destination of form.destinations().value(); track destination) {
             <span
               ><span>{{ destination }}</span
               ><button
                 type="button"
                 (click)="removeDestination(destination)"
-                [attr.aria-label]="'Quitar ' + destination"
+                [attr.aria-label]="'Remove ' + destination"
               >
-                Quitar
+                Remove
               </button></span
             >
           }
@@ -139,9 +139,9 @@
         <p class="inline-alert" role="alert">{{ errorMessage() }}</p>
       }
       <div class="form-actions">
-        <a class="secondary-button" routerLink="/notifications">Cancelar</a>
+        <a class="secondary-button" routerLink="/notifications">Cancel</a>
         <button type="submit" class="primary-button" [disabled]="form().submitting()">
-          {{ form().submitting() ? 'Enviando…' : 'Enviar' }}
+          {{ form().submitting() ? 'Sending…' : 'Send' }}
           @if (!form().submitting()) {
             <app-icon name="arrow-right" />
           }

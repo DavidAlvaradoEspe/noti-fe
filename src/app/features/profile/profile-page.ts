@@ -46,7 +46,7 @@ export class ProfilePage {
     (path) => {
       validate(path.confirmation, ({ value }) =>
         value() !== this.auth.user()?.username
-          ? { kind: 'usernameMismatch', message: 'El usuario no coincide.' }
+          ? { kind: 'usernameMismatch', message: 'The username does not match.' }
           : undefined,
       );
     },
@@ -87,7 +87,7 @@ export class ProfilePage {
           phoneNumber: updated.phone_number,
         });
       }
-      this.toasts.show('Perfil actualizado.', 'success');
+      this.toasts.show('Profile updated.', 'success');
       return;
     } catch (error) {
       const fields = this.profileForm;
@@ -100,7 +100,7 @@ export class ProfilePage {
       if (errors.length > 0) {
         return errors;
       }
-      this.errorMessage.set(apiErrorMessage(error, 'No pudimos actualizar el perfil.'));
+      this.errorMessage.set(apiErrorMessage(error, 'Could not update your profile.'));
       return;
     }
   }
@@ -115,7 +115,7 @@ export class ProfilePage {
       await firstValueFrom(this.auth.deleteAccount());
       await this.router.navigate(['/login']);
     } catch (error) {
-      this.deleteError.set(apiErrorMessage(error, 'No pudimos eliminar la cuenta.'));
+      this.deleteError.set(apiErrorMessage(error, 'Could not deactivate your account.'));
     }
   }
 }

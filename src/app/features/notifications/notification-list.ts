@@ -111,11 +111,11 @@ export class NotificationList implements OnInit {
   }
 
   protected channelName(channel: ChannelType): string {
-    return channel === 'EMAIL' ? 'Correo' : channel === 'SMS' ? 'SMS' : 'Push';
+    return channel === 'EMAIL' ? 'Email' : channel === 'SMS' ? 'SMS' : 'Push';
   }
 
   protected statusName(status: DeliveryStatus): string {
-    return status === 'SENT' ? 'Enviada' : status === 'FAILED' ? 'Fallida' : 'Pendiente';
+    return status === 'SENT' ? 'Sent' : status === 'FAILED' ? 'Failed' : 'Pending';
   }
 
   protected deliveryCount(notification: NotificationRecord, status: DeliveryStatus): number {
@@ -182,7 +182,7 @@ export class NotificationList implements OnInit {
           : current,
       );
       this.editing.set(null);
-      this.toasts.show('Notificación actualizada.', 'success');
+      this.toasts.show('Notification updated.', 'success');
       return;
     } catch (error) {
       const errors = apiFieldErrors(error, {
@@ -192,7 +192,7 @@ export class NotificationList implements OnInit {
       if (errors.length > 0) {
         return errors;
       }
-      this.toasts.show(apiErrorMessage(error, 'No pudimos actualizar la notificación.'), 'error');
+      this.toasts.show(apiErrorMessage(error, 'Could not update the notification.'), 'error');
       return;
     } finally {
       this.saving.set(false);
@@ -218,13 +218,13 @@ export class NotificationList implements OnInit {
       .subscribe({
         next: () => {
           this.deleting.set(null);
-          this.toasts.show('Notificación eliminada.', 'success');
+          this.toasts.show('Notification deleted.', 'success');
           const nextPage =
             this.result()?.items.length === 1 && this.page() > 0 ? this.page() - 1 : this.page();
           this.loadPage(nextPage);
         },
         error: (error: unknown) => {
-          this.toasts.show(apiErrorMessage(error, 'No pudimos eliminar la notificación.'), 'error');
+          this.toasts.show(apiErrorMessage(error, 'Could not delete the notification.'), 'error');
         },
       });
   }
@@ -258,7 +258,7 @@ export class NotificationList implements OnInit {
           this.result.set(result);
         },
         error: (error: unknown) => {
-          this.errorMessage.set(apiErrorMessage(error, 'No pudimos cargar las notificaciones.'));
+          this.errorMessage.set(apiErrorMessage(error, 'Could not load notifications.'));
         },
       });
   }

@@ -8,8 +8,12 @@ import { ToastService } from './toast.service';
       @for (message of toasts.messages(); track message.id) {
         <div class="toast" [class]="'toast toast--' + message.tone">
           <span>{{ message.text }}</span>
-          <button type="button" (click)="toasts.dismiss(message.id)" aria-label="Cerrar aviso">
-            Cerrar
+          <button
+            type="button"
+            (click)="toasts.dismiss(message.id)"
+            aria-label="Dismiss notification"
+          >
+            Close
           </button>
         </div>
       }

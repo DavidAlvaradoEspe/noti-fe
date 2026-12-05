@@ -4,9 +4,9 @@ const user = {
   id: '019acdd2-3f45-7000-8000-000000000001',
   username: 'river.ops',
   first_name: 'River',
-  last_name: 'Mora',
+  last_name: 'Morgan',
   email: 'river@example.com',
-  phone_number: '+593987654321',
+  phone_number: '+12025550142',
   is_active: true,
 };
 
@@ -74,9 +74,9 @@ async function mockApi(
 
 async function signIn(page: Page): Promise<void> {
   await page.goto('/login');
-  await page.getByLabel('Correo').fill(user.email);
-  await page.getByLabel('Contraseña', { exact: true }).fill('correct-horse-battery-staple');
-  await page.getByRole('button', { name: 'Ingresar', exact: true }).click();
+  await page.getByLabel('Email').fill(user.email);
+  await page.getByLabel('Password', { exact: true }).fill('correct-horse-battery-staple');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page).toHaveURL(/\/notifications$/);
 }
 
@@ -89,11 +89,11 @@ async function openRegistration(page: Page): Promise<void> {
     route.fulfill({ status: 201, json: user }),
   );
   await page.goto('/register');
-  await page.getByLabel('Nombre', { exact: true }).fill('River');
-  await page.getByLabel('Apellido').fill('Mora');
-  await page.getByLabel('Usuario').fill('river.ops');
-  await page.getByLabel('Correo').fill(user.email);
-  await page.getByLabel('Teléfono').fill('12345');
+  await page.getByLabel('First name', { exact: true }).fill('River');
+  await page.getByLabel('Last name').fill('Morgan');
+  await page.getByLabel('Username').fill('river.ops');
+  await page.getByLabel('Email').fill(user.email);
+  await page.getByLabel('Phone').fill('12345');
 }
 
 test('signs in without sending a password breach check', async ({ page }) => {
@@ -103,12 +103,12 @@ test('signs in without sending a password breach check', async ({ page }) => {
     await route.fulfill({ json: { compromised: true } });
   });
   await page.goto('/login');
-  await page.getByLabel('Correo').fill(user.email);
+  await page.getByLabel('Email').fill(user.email);
   await page.clock.install();
-  await page.getByLabel('Contraseña', { exact: true }).fill('test-login-only');
+  await page.getByLabel('Password', { exact: true }).fill('test-login-only');
   await page.clock.runFor(600);
-  await expect(page.getByText(/apareció en una filtración/)).toBeHidden();
-  await page.getByRole('button', { name: 'Ingresar', exact: true }).click();
+  await expect(page.getByText(/appeared in a data breach/)).toBeHidden();
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page).toHaveURL(/\/notifications$/);
   expect(checks).toBe(0);
 });
@@ -123,7 +123,7 @@ test('checks the settled registration password and warns without blocking accoun
     await route.fulfill({ json: { compromised: true } });
   });
   await openRegistration(page);
-  const password = page.getByLabel('Contraseña', { exact: true });
+  const password = page.getByLabel('Password', { exact: true });
   await expect(password).toBeVisible();
   await page.clock.install();
   await page.clock.pauseAt(new Date(Date.now() + 1_000));
@@ -144,18 +144,18 @@ test('checks the settled registration password and warns without blocking accoun
   expect(checked.length).toBe(0);
   await page.clock.runFor(150);
   await page.clock.resume();
-  await expect(page.getByText(/apareció en una filtración/)).toBeVisible();
+  await expect(page.getByText(/appeared in a data breach/)).toBeVisible();
   expect(checked.length).toBe(1);
   expect(checked[0] === 'test-settled').toBe(true);
 
-  await page.getByRole('button', { name: 'Mostrar contraseña' }).click();
+  await page.getByRole('button', { name: 'Show password', exact: true }).click();
   await expect(password).toHaveAttribute('type', 'text');
   await expect(password).toHaveValue('test-settled');
-  await page.getByRole('button', { name: 'Ocultar contraseña' }).click();
+  await page.getByRole('button', { name: 'Hide password', exact: true }).click();
   await expect(password).toHaveAttribute('type', 'password');
 
-  await page.getByLabel('Repite la contraseña').fill('test-settled');
-  await page.getByRole('button', { name: 'Crear cuenta', exact: true }).click();
+  await page.getByLabel('Confirm password').fill('test-settled');
+  await page.getByRole('button', { name: 'Create account', exact: true }).click();
   await expect(page).toHaveURL(/\/login\?registered=true$/);
 });
 
@@ -188,17 +188,17 @@ test('ignores a stale breach response and permits account creation while the cur
 
   try {
     await openRegistration(page);
-    const password = page.getByLabel('Contraseña', { exact: true });
+    const password = page.getByLabel('Password', { exact: true });
     await password.fill('test-stale');
     await started.promise;
     await password.fill('test-current');
     await currentStarted.promise;
     releaseStale.resolve();
     await staleFinished.promise;
-    await expect(page.getByText(/apareció en una filtración/)).toBeHidden();
+    await expect(page.getByText(/appeared in a data breach/)).toBeHidden();
 
-    await page.getByLabel('Repite la contraseña').fill('test-current');
-    await page.getByRole('button', { name: 'Crear cuenta', exact: true }).click();
+    await page.getByLabel('Confirm password').fill('test-current');
+    await page.getByRole('button', { name: 'Create account', exact: true }).click();
     await expect(page).toHaveURL(/\/login\?registered=true$/);
   } finally {
     releaseStale.resolve();
@@ -212,11 +212,11 @@ test('allows account creation when the password check fails', async ({ page }) =
   const failedCheck = page.waitForResponse(
     (response) => response.url().endsWith('/auth/password-check') && response.status() === 503,
   );
-  await page.getByLabel('Contraseña', { exact: true }).fill('test-unavailable');
+  await page.getByLabel('Password', { exact: true }).fill('test-unavailable');
   await failedCheck;
-  await expect(page.getByText(/apareció en una filtración/)).toBeHidden();
-  await page.getByLabel('Repite la contraseña').fill('test-unavailable');
-  await page.getByRole('button', { name: 'Crear cuenta', exact: true }).click();
+  await expect(page.getByText(/appeared in a data breach/)).toBeHidden();
+  await page.getByLabel('Confirm password').fill('test-unavailable');
+  await page.getByRole('button', { name: 'Create account', exact: true }).click();
   await expect(page).toHaveURL(/\/login\?registered=true$/);
 });
 
@@ -246,31 +246,31 @@ test('validates registration confirmation and maps API errors back to the form',
     await route.fulfill({ status: 201, json: user });
   });
   await page.goto('/register');
-  await page.getByLabel('Nombre', { exact: true }).fill('   ');
-  await page.getByLabel('Apellido').fill('Mora');
-  await page.getByLabel('Usuario').fill('river.ops');
-  await page.getByLabel('Correo').fill(user.email);
-  await page.getByLabel('Teléfono').fill('12345');
-  const password = page.getByLabel('Contraseña', { exact: true });
-  const repeat = page.getByLabel('Repite la contraseña');
+  await page.getByLabel('First name', { exact: true }).fill('   ');
+  await page.getByLabel('Last name').fill('Morgan');
+  await page.getByLabel('Username').fill('river.ops');
+  await page.getByLabel('Email').fill(user.email);
+  await page.getByLabel('Phone').fill('12345');
+  const password = page.getByLabel('Password', { exact: true });
+  const repeat = page.getByLabel('Confirm password');
   await password.fill('river.ops-demo');
   await repeat.fill('test-mismatch');
-  const submit = page.getByRole('button', { name: 'Crear cuenta', exact: true });
+  const submit = page.getByRole('button', { name: 'Create account', exact: true });
   await submit.click();
-  await expect(page.getByText('Completa este campo.')).toBeVisible();
-  await expect(page.getByText('La contraseña no puede contener tu usuario.')).toBeVisible();
-  await expect(page.getByText('Las contraseñas no coinciden.')).toBeVisible();
+  await expect(page.getByText('This field is required.')).toBeVisible();
+  await expect(page.getByText('Your password cannot contain your username.')).toBeVisible();
+  await expect(page.getByText('Passwords do not match.')).toBeVisible();
   expect(submissions).toBe(0);
 
-  await page.getByLabel('Nombre', { exact: true }).fill('River');
+  await page.getByLabel('First name', { exact: true }).fill('River');
   await password.fill('test-mismatch');
-  await expect(page.getByText('Las contraseñas no coinciden.')).toBeHidden();
-  await page.getByRole('button', { name: 'Mostrar confirmación' }).click();
+  await expect(page.getByText('Passwords do not match.')).toBeHidden();
+  await page.getByRole('button', { name: 'Show password confirmation' }).click();
   await expect(repeat).toHaveAttribute('type', 'text');
 
   await submit.click();
   await expect(page.locator('#phone-number-error')).toBeVisible();
-  await page.getByLabel('Teléfono').fill('123456');
+  await page.getByLabel('Phone').fill('123456');
   await submit.click();
   await expect(page).toHaveURL(/\/login\?registered=true$/);
   expect(submissions).toBe(2);
@@ -278,20 +278,21 @@ test('validates registration confirmation and maps API errors back to the form',
 
 test('keeps the session in the current tab and clears it on sign-out', async ({ page }) => {
   await signIn(page);
-  await expect(page.getByRole('heading', { name: 'Notificaciones' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('heading', { name: 'Notifications' })).toBeVisible();
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
   expect(await page.evaluate(() => sessionStorage.length)).toBe(1);
   expect(await page.evaluate(() => sessionStorage.getItem('dispatch.access_token'))).toBeTruthy();
 
   await page.reload();
   await expect(page).toHaveURL(/\/notifications$/);
-  await expect(page.getByRole('heading', { name: 'Notificaciones' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Notifications' })).toBeVisible();
 
-  const menuButton = page.getByRole('button', { name: 'Menú' });
+  const menuButton = page.getByRole('button', { name: 'Menu' });
   if (await menuButton.isVisible()) {
     await menuButton.click();
   }
-  await page.getByRole('button', { name: 'Cerrar sesión' }).click();
+  await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/\/login$/);
   expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
 });
@@ -310,34 +311,36 @@ test('rejects an expired token restored from session storage', async ({ page }) 
 
 test('creates a notification with a validated destination', async ({ page }) => {
   await signIn(page);
-  await page.locator('main').getByRole('link', { name: 'Nueva' }).click();
-  const submit = page.getByRole('button', { name: 'Enviar', exact: true });
-  await page.getByLabel('Título').fill('   ');
-  await page.getByRole('textbox', { name: 'Mensaje', exact: true }).fill('x'.repeat(1001));
+  await page.locator('main').getByRole('link', { name: 'New' }).click();
+  const submit = page.getByRole('button', { name: 'Send', exact: true });
+  await page.getByLabel('Title').fill('   ');
+  await page.getByRole('textbox', { name: 'Message', exact: true }).fill('x'.repeat(1001));
   await submit.click();
-  await expect(page.locator('#notification-title-error')).toHaveText('Completa este campo.');
-  await expect(page.locator('#notification-content-error')).toHaveText('Máximo 1000 caracteres.');
+  await expect(page.locator('#notification-title-error')).toHaveText('This field is required.');
+  await expect(page.locator('#notification-content-error')).toHaveText(
+    'Use at most 1000 characters.',
+  );
   await page.getByText('SMS', { exact: true }).click();
   await expect(page.getByRole('radio', { name: /SMS/ })).toBeChecked();
-  await page.getByLabel('Título').fill('Ventana de llegada');
+  await page.getByLabel('Title').fill('Arrival window');
   await page
-    .getByRole('textbox', { name: 'Mensaje', exact: true })
-    .fill('El área de carga está disponible de 14:20 a 15:05.');
+    .getByRole('textbox', { name: 'Message', exact: true })
+    .fill('The loading bay is available from 2:20 to 3:05 p.m.');
   await submit.click();
-  await expect(page.getByText('Agrega al menos un destinatario.')).toBeVisible();
-  await page.getByRole('textbox', { name: 'Teléfono', exact: true }).fill('+593 98 765 4321');
-  await page.getByRole('button', { name: 'Agregar', exact: true }).click();
+  await expect(page.getByText('Add at least one recipient.')).toBeVisible();
+  await page.getByRole('textbox', { name: 'Phone', exact: true }).fill('+1 202 555 0142');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
   await submit.click();
 
   await expect(page).toHaveURL(/\/notifications$/);
-  await expect(page.getByText('1 entrega completada.')).toBeVisible();
+  await expect(page.getByText('1 delivery completed.')).toBeVisible();
 });
 
 test('validates and trims notification edits before saving', async ({ page }) => {
   const notification = {
     id: '019acdd2-3f45-7000-8000-000000000021',
-    title: 'Aviso anterior',
-    content: 'Mensaje original',
+    title: 'Previous notice',
+    content: 'Original message',
     channel: 'EMAIL',
     created_by: { id: user.id, username: user.username },
     created_at: '2026-11-24T18:00:00Z',
@@ -349,30 +352,30 @@ test('validates and trims notification edits before saving', async ({ page }) =>
   await page.route(`**/api/v1/notifications/${notification.id}`, async (route) => {
     updates += 1;
     const input = route.request().postDataJSON();
-    expect(input).toEqual({ title: 'Aviso actualizado', content: 'Mensaje original' });
+    expect(input).toEqual({ title: 'Updated notice', content: 'Original message' });
     await route.fulfill({ json: { ...notification, ...input } });
   });
   await signIn(page);
 
-  const edit = page.getByRole('button', { name: 'Editar', exact: true });
+  const edit = page.getByRole('button', { name: 'Edit', exact: true });
   await edit.focus();
   await edit.press('Enter');
-  const dialog = page.getByRole('dialog', { name: 'Actualizar mensaje' });
-  const title = dialog.getByLabel('Título');
+  const dialog = page.getByRole('dialog', { name: 'Edit notification' });
+  const title = dialog.getByLabel('Title');
   await expect(title).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(edit).toBeFocused();
   await edit.press('Enter');
   await title.fill('x'.repeat(101));
-  await dialog.getByRole('button', { name: 'Guardar', exact: true }).click();
-  await expect(dialog.getByText('Máximo 100 caracteres.')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(dialog.getByText('Use at most 100 characters.')).toBeVisible();
   expect(updates).toBe(0);
 
-  await title.fill('  Aviso actualizado  ');
-  await dialog.getByRole('button', { name: 'Guardar', exact: true }).click();
+  await title.fill('  Updated notice  ');
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByText('Aviso actualizado', { exact: true })).toBeVisible();
+  await expect(page.getByText('Updated notice', { exact: true })).toBeVisible();
   expect(updates).toBe(1);
 });
 
@@ -396,24 +399,24 @@ test('validates profile updates and requires exact confirmation to remove the ac
   await signIn(page);
   await page.goto('/profile');
 
-  const phone = page.getByLabel('Teléfono');
-  const save = page.getByRole('button', { name: 'Guardar cambios' });
+  const phone = page.getByLabel('Phone');
+  const save = page.getByRole('button', { name: 'Save changes' });
   await phone.fill(' 123 ');
   await save.click();
-  await expect(page.getByText('De 5 a 30 caracteres.')).toBeVisible();
+  await expect(page.getByText('Use 5 to 30 characters.')).toBeVisible();
   expect(updates).toBe(0);
   await phone.fill(' 12345 ');
   await save.click();
-  await expect(page.getByText('Perfil actualizado.')).toBeVisible();
+  await expect(page.getByText('Profile updated.')).toBeVisible();
   await expect(save).toBeDisabled();
   expect(updates).toBe(1);
 
-  await page.getByRole('button', { name: 'Eliminar cuenta', exact: true }).click();
-  const confirmation = page.getByLabel(/para confirmar/);
-  const remove = page.getByRole('button', { name: 'Eliminar', exact: true });
-  await confirmation.fill('otro-usuario');
+  await page.getByRole('button', { name: 'Deactivate account', exact: true }).click();
+  const confirmation = page.getByLabel(/to confirm/);
+  const remove = page.getByRole('button', { name: 'Deactivate', exact: true });
+  await confirmation.fill('another-user');
   await remove.click();
-  await expect(page.getByText('El usuario no coincide.')).toBeVisible();
+  await expect(page.getByText('The username does not match.')).toBeVisible();
   expect(deletes).toBe(0);
   await confirmation.fill(user.username);
   await remove.click();
@@ -425,13 +428,13 @@ test('validates profile updates and requires exact confirmation to remove the ac
 test('paginates large delivery collections and exposes every API field', async ({ page }) => {
   const deliveries = Array.from({ length: 120 }, (_, index) => ({
     id: `019acdd2-3f45-7000-8000-${String(index).padStart(12, '0')}`,
-    destination: `+5939000${String(index).padStart(5, '0')}`,
+    destination: `+1202555${String(index).padStart(5, '0')}`,
     delivery_status: index % 10 === 0 ? 'FAILED' : index % 4 === 0 ? 'PENDING' : 'SENT',
   }));
   const notification = {
     id: '019acdd2-3f45-7000-8000-000000000020',
-    title: 'Aviso operativo',
-    content: 'Mensaje para múltiples destinatarios.',
+    title: 'Operations notice',
+    content: 'Message for multiple recipients.',
     channel: 'SMS',
     created_by: { id: user.id, username: user.username },
     created_at: '2026-11-24T18:00:00Z',
@@ -443,30 +446,30 @@ test('paginates large delivery collections and exposes every API field', async (
   await mockApi(page, [notification]);
   await signIn(page);
 
-  await expect(page.getByText('120 entregas')).toBeVisible();
-  const viewDeliveries = page.getByRole('button', { name: 'Ver entregas' });
+  await expect(page.getByText('120 deliveries')).toBeVisible();
+  const viewDeliveries = page.getByRole('button', { name: 'View deliveries' });
   await viewDeliveries.focus();
   await viewDeliveries.press('Enter');
-  const dialog = page.getByRole('dialog', { name: 'Entregas de “Aviso operativo”' });
+  const dialog = page.getByRole('dialog', { name: 'Deliveries for “Operations notice”' });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'Cerrar' })).toBeFocused();
+  await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();
   await expect(dialog.locator('.delivery-detail-row')).toHaveCount(50);
-  await expect(dialog.getByText('1–50 de 120')).toBeVisible();
+  await expect(dialog.getByText('1–50 of 120')).toBeVisible();
   await expect(dialog.getByText(deliveries[0].destination)).toBeVisible();
   await expect(dialog.getByText(deliveries[0].id)).toBeVisible();
 
-  await dialog.getByRole('button', { name: 'Siguiente' }).click();
-  await expect(dialog.getByText('51–100 de 120')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Next' }).click();
+  await expect(dialog.getByText('51–100 of 120')).toBeVisible();
   await expect(dialog.getByText(deliveries[50].destination)).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(viewDeliveries).toBeFocused();
 
-  const remove = page.getByRole('button', { name: 'Eliminar', exact: true });
+  const remove = page.getByRole('button', { name: 'Delete', exact: true });
   await remove.focus();
   await remove.press('Enter');
   const confirmation = page.getByRole('alertdialog');
-  await expect(confirmation.getByRole('button', { name: 'Conservar' })).toBeFocused();
+  await expect(confirmation.getByRole('button', { name: 'Keep' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(confirmation).toBeHidden();
   await expect(remove).toBeFocused();
@@ -475,8 +478,8 @@ test('paginates large delivery collections and exposes every API field', async (
 test('retries the failed notification page', async ({ page }) => {
   const notification = {
     id: '019acdd2-3f45-7000-8000-000000000020',
-    title: 'Primera página',
-    content: 'Mensaje de prueba',
+    title: 'First page',
+    content: 'Test message',
     channel: 'EMAIL',
     created_by: { id: user.id, username: user.username },
     created_at: '2026-11-24T18:00:00Z',
@@ -495,13 +498,13 @@ test('retries the failed notification page', async ({ page }) => {
         total: 9,
         limit: 8,
         offset,
-        items: [{ ...notification, title: offset === 8 ? 'Segunda página' : notification.title }],
+        items: [{ ...notification, title: offset === 8 ? 'Second page' : notification.title }],
       },
     });
   });
   await signIn(page);
-  await page.getByRole('button', { name: 'Siguiente' }).click();
-  await page.getByRole('button', { name: 'Reintentar' }).click();
-  await expect(page.getByText('Segunda página', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Retry' }).click();
+  await expect(page.getByText('Second page', { exact: true })).toBeVisible();
   expect(secondPageAttempts).toBe(2);
 });

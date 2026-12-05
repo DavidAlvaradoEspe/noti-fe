@@ -73,9 +73,9 @@ export class AuthPage {
   protected readonly loginForm = form(
     this.loginModel,
     (path) => {
-      required(path.email, { message: 'Ingresa tu correo.' });
-      email(path.email, { message: 'Ingresa un correo válido.' });
-      required(path.password, { message: 'Ingresa tu contraseña.' });
+      required(path.email, { message: 'Enter your email address.' });
+      email(path.email, { message: 'Enter a valid email address.' });
+      required(path.password, { message: 'Enter your password.' });
     },
     {
       submission: { action: () => this.submitLogin() },
@@ -99,7 +99,7 @@ export class AuthPage {
       validateText(path.lastName, 1, 50);
       validateText(path.username, 4, 50);
       validateText(path.email, 5, 50);
-      email(path.email, { message: 'Ingresa un correo válido.' });
+      email(path.email, { message: 'Enter a valid email address.' });
       validateText(path.phoneNumber, 5, 30);
       validate(path.password, ({ value, valueOf }) => {
         const message = registrationPasswordError(
@@ -128,10 +128,10 @@ export class AuthPage {
         onSuccess: () => undefined,
         onError: () => undefined,
       });
-      required(path.repeatPassword, { message: 'Repite tu contraseña.' });
+      required(path.repeatPassword, { message: 'Confirm your password.' });
       validate(path.repeatPassword, ({ value, valueOf }) =>
         value() && value() !== valueOf(path.password)
-          ? { kind: 'passwordMismatch', message: 'Las contraseñas no coinciden.' }
+          ? { kind: 'passwordMismatch', message: 'Passwords do not match.' }
           : undefined,
       );
     },
@@ -150,7 +150,7 @@ export class AuthPage {
         requested?.startsWith('/') && !requested.startsWith('//') ? requested : '/notifications';
       await this.router.navigateByUrl(destination);
     } catch (error) {
-      this.errorMessage.set(apiErrorMessage(error, 'No pudimos iniciar sesión. Intenta de nuevo.'));
+      this.errorMessage.set(apiErrorMessage(error, 'Could not sign in. Try again.'));
     }
   }
 
@@ -187,9 +187,7 @@ export class AuthPage {
       if (errors.length > 0) {
         return errors;
       }
-      this.errorMessage.set(
-        apiErrorMessage(error, 'No pudimos crear la cuenta. Intenta de nuevo.'),
-      );
+      this.errorMessage.set(apiErrorMessage(error, 'Could not create the account. Try again.'));
       return;
     }
   }

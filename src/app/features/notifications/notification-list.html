@@ -1,36 +1,36 @@
 <section class="page-shell">
   <header class="page-header">
     <div>
-      <p class="eyebrow">Actividad</p>
-      <h1 #listHeading tabindex="-1">Notificaciones</h1>
-      <p>Historial y estado de tus envíos.</p>
+      <p class="eyebrow">Activity</p>
+      <h1 #listHeading tabindex="-1">Notifications</h1>
+      <p>View your notification history and delivery status.</p>
     </div>
-    <a class="primary-button" routerLink="/compose"><app-icon name="compose" />Nueva</a>
+    <a class="primary-button" routerLink="/compose"><app-icon name="compose" />New</a>
   </header>
 
-  <div class="metrics" aria-label="Resumen de la página">
+  <div class="metrics" aria-label="Page summary">
     <div>
       <span>Total</span><strong>{{ result()?.total ?? '—' }}</strong>
     </div>
     <div>
-      <span>Enviadas</span><strong>{{ sentCount() }}</strong>
+      <span>Sent</span><strong>{{ sentCount() }}</strong>
     </div>
     <div>
-      <span>Fallidas</span><strong>{{ failedCount() }}</strong>
+      <span>Failed</span><strong>{{ failedCount() }}</strong>
     </div>
   </div>
 
   @if (errorMessage()) {
     <div class="state-panel state-panel--error" role="alert">
       <div>
-        <p class="eyebrow">Sin conexión</p>
-        <h2>No pudimos cargar las notificaciones.</h2>
+        <p class="eyebrow">Unable to load</p>
+        <h2>Could not load notifications.</h2>
         <p>{{ errorMessage() }}</p>
       </div>
-      <button type="button" class="secondary-button" (click)="retry()">Reintentar</button>
+      <button type="button" class="secondary-button" (click)="retry()">Retry</button>
     </div>
   } @else if (loading()) {
-    <div class="table-shell" aria-label="Cargando notificaciones" aria-busy="true">
+    <div class="table-shell" aria-label="Loading notifications" aria-busy="true">
       <div class="table-heading skeleton-line"></div>
       @for (row of skeletonRows; track row) {
         <div class="skeleton-row">
@@ -44,15 +44,15 @@
   } @else if (result()?.items?.length === 0) {
     <div class="state-panel state-panel--empty">
       <div>
-        <p class="eyebrow">Sin actividad</p>
-        <h2>Envía tu primera notificación.</h2>
+        <p class="eyebrow">No activity</p>
+        <h2>Send your first notification.</h2>
       </div>
-      <a class="primary-button" routerLink="/compose">Crear notificación</a>
+      <a class="primary-button" routerLink="/compose">Create notification</a>
     </div>
   } @else {
     <div class="table-shell">
       <div class="table-header" aria-hidden="true">
-        <span>Mensaje</span><span>Canal</span><span>Entrega</span><span>Fecha</span><span></span>
+        <span>Message</span><span>Channel</span><span>Delivery</span><span>Date</span><span></span>
       </div>
       <div class="table-body">
         @for (notification of result()?.items; track notification.id; let index = $index) {
@@ -67,41 +67,44 @@
             </div>
             <span class="channel-label">{{ channelName(notification.channel) }}</span>
             <div class="delivery-summary">
-              <strong>{{ notification.deliveries.length }} entregas</strong>
+              <strong
+                >{{ notification.deliveries.length }}
+                {{ notification.deliveries.length === 1 ? 'delivery' : 'deliveries' }}</strong
+              >
               <span class="delivery-stat delivery-stat--sent"
-                >{{ deliveryCount(notification, 'SENT') }} enviadas</span
+                >{{ deliveryCount(notification, 'SENT') }} sent</span
               >
               <span class="delivery-stat delivery-stat--pending"
-                >{{ deliveryCount(notification, 'PENDING') }} pendientes</span
+                >{{ deliveryCount(notification, 'PENDING') }} pending</span
               >
               <span class="delivery-stat delivery-stat--failed"
-                >{{ deliveryCount(notification, 'FAILED') }} fallidas</span
+                >{{ deliveryCount(notification, 'FAILED') }} failed</span
               >
               @if (notification.deliveries.length > 0) {
                 <button type="button" class="delivery-link" (click)="openDeliveries(notification)">
-                  Ver entregas
+                  View deliveries
                 </button>
               }
             </div>
             <time [attr.datetime]="notification.created_at">{{
-              notification.created_at | date: 'd MMM y · HH:mm'
+              notification.created_at | date: 'MMM d, y · h:mm a'
             }}</time>
             <div class="row-actions">
               <button type="button" class="ghost-button" (click)="openEdit(notification)">
-                Editar</button
+                Edit</button
               ><button
                 type="button"
                 class="ghost-button danger-link"
                 (click)="deleting.set(notification)"
               >
-                Eliminar
+                Delete
               </button>
             </div>
           </article>
         }
       </div>
       <footer class="pagination">
-        <span>{{ rangeStart() }}–{{ rangeEnd() }} de {{ result()?.total }}</span>
+        <span>{{ rangeStart() }}–{{ rangeEnd() }} of {{ result()?.total }}</span>
         <div>
           <button
             type="button"
@@ -109,7 +112,7 @@
             (click)="previousPage()"
             [disabled]="page() === 0"
           >
-            Anterior</button
+            Previous</button
           ><span class="page-number">{{ page() + 1 }} / {{ totalPages() }}</span
           ><button
             type="button"
@@ -117,7 +120,7 @@
             (click)="nextPage()"
             [disabled]="page() + 1 >= totalPages()"
           >
-            Siguiente
+            Next
           </button>
         </div>
       </footer>
@@ -136,49 +139,49 @@
     <header class="delivery-dialog-header">
       <div>
         <p class="eyebrow">{{ channelName(viewingDeliveries()!.channel) }}</p>
-        <h2 id="deliveries-title">Entregas de “{{ viewingDeliveries()!.title }}”</h2>
+        <h2 id="deliveries-title">Deliveries for “{{ viewingDeliveries()!.title }}”</h2>
       </div>
       <button type="button" class="ghost-button" autofocus (click)="closeDeliveries()">
-        Cerrar
+        Close
       </button>
     </header>
 
-    <div class="delivery-totals" aria-label="Resumen de entregas">
+    <div class="delivery-totals" aria-label="Delivery summary">
       <span
         ><strong>{{ viewingDeliveries()!.deliveries.length }}</strong
         >Total</span
       >
       <span class="delivery-stat--sent"
         ><strong>{{ deliveryCount(viewingDeliveries()!, 'SENT') }}</strong
-        >Enviadas</span
+        >Sent</span
       >
       <span class="delivery-stat--pending"
         ><strong>{{ deliveryCount(viewingDeliveries()!, 'PENDING') }}</strong
-        >Pendientes</span
+        >Pending</span
       >
       <span class="delivery-stat--failed"
         ><strong>{{ deliveryCount(viewingDeliveries()!, 'FAILED') }}</strong
-        >Fallidas</span
+        >Failed</span
       >
     </div>
 
     <div class="delivery-toolbar">
-      <label for="delivery-filter">Estado</label>
+      <label for="delivery-filter">Status</label>
       <select
         id="delivery-filter"
         [value]="deliveryStatusFilter()"
         (change)="changeDeliveryFilter($event)"
       >
-        <option value="ALL">Todos</option>
-        <option value="SENT">Enviadas</option>
-        <option value="PENDING">Pendientes</option>
-        <option value="FAILED">Fallidas</option>
+        <option value="ALL">All</option>
+        <option value="SENT">Sent</option>
+        <option value="PENDING">Pending</option>
+        <option value="FAILED">Failed</option>
       </select>
     </div>
 
     <div class="delivery-detail-table">
       <div class="delivery-detail-header" aria-hidden="true">
-        <span>Destino</span><span>Estado</span><span>ID de entrega</span>
+        <span>Destination</span><span>Status</span><span>Delivery ID</span>
       </div>
       <div class="delivery-detail-body">
         @for (delivery of visibleDeliveries(); track delivery.id) {
@@ -192,14 +195,14 @@
             <code>{{ delivery.id }}</code>
           </div>
         } @empty {
-          <p class="delivery-empty">No hay entregas con este estado.</p>
+          <p class="delivery-empty">No deliveries match this status.</p>
         }
       </div>
     </div>
 
     <footer class="delivery-pagination">
       <span
-        >{{ deliveryRangeStart() }}–{{ deliveryRangeEnd() }} de
+        >{{ deliveryRangeStart() }}–{{ deliveryRangeEnd() }} of
         {{ filteredDeliveries().length }}</span
       >
       <div>
@@ -209,7 +212,7 @@
           (click)="previousDeliveryPage()"
           [disabled]="deliveryPage() === 0"
         >
-          Anterior
+          Previous
         </button>
         <span class="page-number">{{ deliveryPage() + 1 }} / {{ deliveryTotalPages() }}</span>
         <button
@@ -218,7 +221,7 @@
           (click)="nextDeliveryPage()"
           [disabled]="deliveryPage() + 1 >= deliveryTotalPages()"
         >
-          Siguiente
+          Next
         </button>
       </div>
     </footer>
@@ -233,11 +236,11 @@
     aria-labelledby="edit-title"
     (dismiss)="closeEdit()"
   >
-    <p class="eyebrow">Editar</p>
-    <h2 id="edit-title">Actualizar mensaje</h2>
+    <p class="eyebrow">Edit</p>
+    <h2 id="edit-title">Edit notification</h2>
     <form [formRoot]="editForm">
       <div class="field">
-        <label for="edit-notification-title">Título</label
+        <label for="edit-notification-title">Title</label
         ><input
           id="edit-notification-title"
           autofocus
@@ -256,7 +259,7 @@
         }
       </div>
       <div class="field">
-        <label for="edit-notification-content">Mensaje</label
+        <label for="edit-notification-content">Message</label
         ><textarea
           id="edit-notification-content"
           [formField]="editForm.content"
@@ -274,9 +277,9 @@
         }
       </div>
       <div class="dialog-actions">
-        <button type="button" class="secondary-button" (click)="closeEdit()">Cancelar</button
+        <button type="button" class="secondary-button" (click)="closeEdit()">Cancel</button
         ><button type="submit" class="primary-button" [disabled]="saving()">
-          {{ saving() ? 'Guardando…' : 'Guardar' }}
+          {{ saving() ? 'Saving…' : 'Save' }}
         </button>
       </div>
     </form>
@@ -292,14 +295,13 @@
     aria-labelledby="delete-title"
     (dismiss)="closeDelete()"
   >
-    <p class="eyebrow">Eliminar</p>
-    <h2 id="delete-title">¿Eliminar “{{ deleting()?.title }}”?</h2>
-    <p class="dialog-intro">Se quitará del historial activo.</p>
+    <p class="eyebrow">Delete</p>
+    <h2 id="delete-title">Delete “{{ deleting()?.title }}”?</h2>
+    <p class="dialog-intro">This removes the notification from your active history.</p>
     <div class="dialog-actions">
-      <button type="button" class="secondary-button" autofocus (click)="closeDelete()">
-        Conservar</button
+      <button type="button" class="secondary-button" autofocus (click)="closeDelete()">Keep</button
       ><button type="button" class="danger-button" (click)="confirmDelete()" [disabled]="saving()">
-        {{ saving() ? 'Eliminando…' : 'Eliminar' }}
+        {{ saving() ? 'Deleting…' : 'Delete' }}
       </button>
     </div>
   </dialog>

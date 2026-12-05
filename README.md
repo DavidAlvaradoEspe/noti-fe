@@ -1,6 +1,6 @@
 # Dispatch
 
-Dispatch is a **Spanish-language notification workspace** built with **Angular 22**, **TypeScript**, and **Signal Forms**. Create email, SMS, and push notifications, then inspect delivery outcomes for each recipient. The frontend connects to the versioned [Noti API](https://github.com/DavidAlvaradoEspe/noti-api) built with FastAPI.
+Dispatch is a **notification workspace** built with **Angular 22**, **TypeScript**, and **Signal Forms**. Create email, SMS, and push notifications, then inspect delivery outcomes for each recipient. The frontend connects to the versioned [Noti API](https://github.com/DavidAlvaradoEspe/noti-api) built with FastAPI.
 
 ![Dispatch dashboard showing sample email, SMS, and push notifications with delivery summaries](docs/images/dispatch-dashboard.png)
 
@@ -14,10 +14,10 @@ _Dashboard preview with synthetic data._
 
 ### Quick Try in Dispatch
 
-1. Open **Crear cuenta** and complete the registration form.
-2. Sign in, open **Nueva**, and choose a notification channel.
-3. Add a recipient, enter a title and message, and select **Enviar**.
-4. Open **Ver entregas** to inspect delivery IDs and filter by status.
+1. Open **Create account** and complete the registration form.
+2. Sign in, open **New**, and choose a notification channel.
+3. Add a recipient, enter a title and message, and select **Send**.
+4. Open **View deliveries** to inspect delivery IDs and filter by status.
 
 > The companion backend uses Amazon SES for email and simulates SMS and push. The public backend demo runs SES in sandbox mode, where email delivery is limited to verified recipients.
 

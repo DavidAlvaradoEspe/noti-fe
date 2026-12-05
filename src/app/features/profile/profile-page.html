@@ -1,17 +1,17 @@
 <section class="profile-shell">
   <header>
-    <p class="eyebrow">Cuenta</p>
-    <h1>Perfil</h1>
-    <p>Actualiza tus datos y administra tu acceso.</p>
+    <p class="eyebrow">Account</p>
+    <h1>Profile</h1>
+    <p>Update your details and manage your account.</p>
   </header>
   <div class="profile-grid">
     <form class="profile-form" [formRoot]="profileForm">
       <div class="readonly-field">
-        <span>Correo</span><strong>{{ auth.user()?.email }}</strong>
+        <span>Email</span><strong>{{ auth.user()?.email }}</strong>
       </div>
       <div class="two-column">
         <div class="field">
-          <label for="profile-first-name">Nombre</label
+          <label for="profile-first-name">First name</label
           ><input
             id="profile-first-name"
             [formField]="profileForm.firstName"
@@ -32,7 +32,7 @@
           }
         </div>
         <div class="field">
-          <label for="profile-last-name">Apellido</label
+          <label for="profile-last-name">Last name</label
           ><input
             id="profile-last-name"
             [formField]="profileForm.lastName"
@@ -54,7 +54,7 @@
         </div>
       </div>
       <div class="field">
-        <label for="profile-username">Usuario</label
+        <label for="profile-username">Username</label
         ><input
           id="profile-username"
           [formField]="profileForm.username"
@@ -73,7 +73,7 @@
         }
       </div>
       <div class="field">
-        <label for="profile-phone">Teléfono</label
+        <label for="profile-phone">Phone</label
         ><input
           id="profile-phone"
           [formField]="profileForm.phoneNumber"
@@ -102,24 +102,24 @@
           class="primary-button"
           [disabled]="saving() || !profileForm().dirty()"
         >
-          {{ saving() ? 'Guardando…' : 'Guardar cambios' }}
+          {{ saving() ? 'Saving…' : 'Save changes' }}
         </button>
       </div>
     </form>
 
     <aside>
       <section class="danger-panel">
-        <h2>Eliminar cuenta</h2>
-        <p>Se desactivará tu cuenta y se cerrará tu sesión.</p>
+        <h2>Deactivate account</h2>
+        <p>Your account will be deactivated and you will be signed out.</p>
         @if (!confirmDelete()) {
           <button type="button" class="ghost-button danger-link" (click)="confirmDelete.set(true)">
-            Eliminar cuenta
+            Deactivate account
           </button>
         } @else {
           <form [formRoot]="deleteForm" class="delete-confirmation">
             <div class="field">
               <label for="delete-confirmation"
-                >Escribe <strong>{{ auth.user()?.username }}</strong> para confirmar</label
+                >Enter <strong>{{ auth.user()?.username }}</strong> to confirm</label
               ><input
                 id="delete-confirmation"
                 [formField]="deleteForm.confirmation"
@@ -149,8 +149,8 @@
                 (click)="cancelDelete()"
                 [disabled]="deleteForm().submitting()"
               >
-                Cancelar</button
-              ><button type="submit" class="danger-button" [disabled]="saving()">Eliminar</button>
+                Cancel</button
+              ><button type="submit" class="danger-button" [disabled]="saving()">Deactivate</button>
             </div>
           </form>
         }

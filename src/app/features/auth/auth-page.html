@@ -1,39 +1,41 @@
 <main class="auth-shell">
   <section class="intro-panel" aria-labelledby="intro-title">
-    <a class="brand" routerLink="/" aria-label="Inicio de Dispatch">
+    <a class="brand" routerLink="/" aria-label="Dispatch home">
       <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
       Dispatch
     </a>
     <div class="intro-copy">
-      <p class="eyebrow">Notificaciones</p>
-      <h1 id="intro-title">Envía. Revisa. Listo.</h1>
-      <p>Correo, SMS y push desde un solo lugar.</p>
+      <p class="eyebrow">Notifications</p>
+      <h1 id="intro-title">Send. Track. Done.</h1>
+      <p>Email, SMS, and push in one workspace.</p>
     </div>
-    <p class="session-note">Tu acceso vive solo en esta pestaña.</p>
+    <p class="session-note">Your session is limited to this tab.</p>
   </section>
 
   <section class="form-panel">
     <div class="form-wrap">
       @if (mode() === 'login') {
         <div class="form-heading">
-          <p class="eyebrow">Bienvenido</p>
-          <h2>Iniciar sesión</h2>
+          <p class="eyebrow">Welcome</p>
+          <h2>Sign in</h2>
         </div>
         @if (sessionExpired()) {
-          <p class="notice" role="status">Tu sesión venció. Ingresa de nuevo.</p>
+          <p class="notice" role="status">Your session expired. Sign in again.</p>
         }
         @if (justRegistered()) {
-          <p class="notice notice--success" role="status">Cuenta creada. Ya puedes ingresar.</p>
+          <p class="notice notice--success" role="status">
+            Your account is ready. You can now sign in.
+          </p>
         }
         <form [formRoot]="loginForm">
           <div class="field">
-            <label for="login-email">Correo</label>
+            <label for="login-email">Email</label>
             <input
               id="login-email"
               type="email"
               [formField]="loginForm.email"
               autocomplete="email"
-              placeholder="tu@correo.com"
+              placeholder="you@example.com"
               [attr.aria-describedby]="
                 loginForm.email().touched() && loginForm.email().invalid()
                   ? 'login-email-error'
@@ -48,7 +50,7 @@
             }
           </div>
           <div class="field">
-            <label for="login-password">Contraseña</label>
+            <label for="login-password">Password</label>
             <div class="password-input">
               <input
                 id="login-password"
@@ -68,9 +70,7 @@
                 type="button"
                 class="password-toggle"
                 aria-controls="login-password"
-                [attr.aria-label]="
-                  showLoginPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'
-                "
+                [attr.aria-label]="showLoginPassword() ? 'Hide password' : 'Show password'"
                 (click)="showLoginPassword.update(togglePassword)"
               >
                 <app-icon [name]="showLoginPassword() ? 'eye-off' : 'eye'" />
@@ -90,22 +90,22 @@
             class="primary-button submit-button"
             [disabled]="loginForm().submitting()"
           >
-            {{ loginForm().submitting() ? 'Ingresando…' : 'Ingresar' }}
+            {{ loginForm().submitting() ? 'Signing in…' : 'Sign in' }}
             @if (!loginForm().submitting()) {
               <app-icon name="arrow-right" />
             }
           </button>
         </form>
-        <p class="switch-copy">¿No tienes cuenta? <a routerLink="/register">Crear cuenta</a></p>
+        <p class="switch-copy">Need an account? <a routerLink="/register">Create account</a></p>
       } @else {
         <div class="form-heading">
-          <p class="eyebrow">Nueva cuenta</p>
-          <h2>Crear cuenta</h2>
+          <p class="eyebrow">New account</p>
+          <h2>Create account</h2>
         </div>
         <form [formRoot]="registrationForm">
           <div class="two-column">
             <div class="field">
-              <label for="first-name">Nombre</label
+              <label for="first-name">First name</label
               ><input
                 id="first-name"
                 [formField]="registrationForm.firstName"
@@ -128,7 +128,7 @@
               }
             </div>
             <div class="field">
-              <label for="last-name">Apellido</label
+              <label for="last-name">Last name</label
               ><input
                 id="last-name"
                 [formField]="registrationForm.lastName"
@@ -150,7 +150,7 @@
             </div>
           </div>
           <div class="field">
-            <label for="username">Usuario</label
+            <label for="username">Username</label
             ><input
               id="username"
               [formField]="registrationForm.username"
@@ -169,10 +169,10 @@
                 {{ registrationForm.username().errors()[0]?.message }}
               </p>
             }
-            <p class="field-hint">De 4 a 50 caracteres.</p>
+            <p class="field-hint">Use 4 to 50 characters.</p>
           </div>
           <div class="field">
-            <label for="register-email">Correo</label
+            <label for="register-email">Email</label
             ><input
               id="register-email"
               type="email"
@@ -194,7 +194,7 @@
             }
           </div>
           <div class="field">
-            <label for="phone-number">Teléfono</label
+            <label for="phone-number">Phone</label
             ><input
               id="phone-number"
               type="tel"
@@ -218,7 +218,7 @@
             }
           </div>
           <div class="field">
-            <label for="register-password">Contraseña</label>
+            <label for="register-password">Password</label>
             <div class="password-input">
               <input
                 id="register-password"
@@ -240,9 +240,7 @@
                 type="button"
                 class="password-toggle"
                 aria-controls="register-password"
-                [attr.aria-label]="
-                  showRegistrationPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'
-                "
+                [attr.aria-label]="showRegistrationPassword() ? 'Hide password' : 'Show password'"
                 (click)="showRegistrationPassword.update(togglePassword)"
               >
                 <app-icon [name]="showRegistrationPassword() ? 'eye-off' : 'eye'" />
@@ -256,14 +254,14 @@
             <div role="status">
               @if (compromisedPassword()) {
                 <p id="password-breach-warning" class="notice">
-                  Esta contraseña apareció en una filtración de datos. Te recomendamos elegir otra.
+                  This password appeared in a data breach. Choose a different password.
                 </p>
               }
             </div>
-            <p class="field-hint">De 8 a 128 caracteres.</p>
+            <p class="field-hint">Use 8 to 128 characters.</p>
           </div>
           <div class="field">
-            <label for="repeat-password">Repite la contraseña</label>
+            <label for="repeat-password">Confirm password</label>
             <div class="password-input">
               <input
                 id="repeat-password"
@@ -286,7 +284,7 @@
                 class="password-toggle"
                 aria-controls="repeat-password"
                 [attr.aria-label]="
-                  showRepeatPassword() ? 'Ocultar confirmación' : 'Mostrar confirmación'
+                  showRepeatPassword() ? 'Hide password confirmation' : 'Show password confirmation'
                 "
                 (click)="showRepeatPassword.update(togglePassword)"
               >
@@ -310,13 +308,13 @@
             class="primary-button submit-button"
             [disabled]="registrationForm().submitting()"
           >
-            {{ registrationForm().submitting() ? 'Creando…' : 'Crear cuenta' }}
+            {{ registrationForm().submitting() ? 'Creating account…' : 'Create account' }}
             @if (!registrationForm().submitting()) {
               <app-icon name="arrow-right" />
             }
           </button>
         </form>
-        <p class="switch-copy">¿Ya tienes cuenta? <a routerLink="/login">Ingresar</a></p>
+        <p class="switch-copy">Already have an account? <a routerLink="/login">Sign in</a></p>
       }
     </div>
   </section>

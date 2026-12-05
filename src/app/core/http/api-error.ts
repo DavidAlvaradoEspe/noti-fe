@@ -24,7 +24,7 @@ export function apiFieldErrors(
       result.push({
         fieldTree,
         kind: 'server',
-        message: 'El servicio no aceptó este valor. Revisa el campo.',
+        message: 'The service rejected this value. Check this field.',
       });
     }
   }
@@ -56,7 +56,7 @@ export function apiErrorMessage(error: unknown, fallback: string): string {
   }
 
   if (error.status === 0) {
-    return 'El servicio no está disponible. Confirma que FastAPI esté activo en el puerto 8000.';
+    return 'The service is unavailable. Try again in a moment.';
   }
 
   const body = error.error as { readonly detail?: unknown } | null;

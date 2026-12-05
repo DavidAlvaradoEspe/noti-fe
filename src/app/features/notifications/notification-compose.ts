@@ -53,7 +53,7 @@ export class NotificationCompose {
       validateText(path.content, 1, 1000);
       validate(path.destinations, ({ value }) =>
         value().length === 0
-          ? { kind: 'required', message: 'Agrega al menos un destinatario.' }
+          ? { kind: 'required', message: 'Add at least one recipient.' }
           : undefined,
       );
     },
@@ -88,7 +88,7 @@ export class NotificationCompose {
     }
     const destinations = this.form.destinations().value;
     if (destinations().some((entry) => entry.toLowerCase() === destination.toLowerCase())) {
-      this.destinationError.set('Ese destinatario ya está en la lista.');
+      this.destinationError.set('That recipient is already on the list.');
       return;
     }
 
@@ -132,8 +132,8 @@ export class NotificationCompose {
       const delivered = created.deliveries.filter((item) => item.delivery_status === 'SENT').length;
       const failed = created.deliveries.filter((item) => item.delivery_status === 'FAILED').length;
       const summary = failed
-        ? `${delivered} enviadas, ${failed} fallidas.`
-        : `${delivered} ${delivered === 1 ? 'entrega completada' : 'entregas completadas'}.`;
+        ? `${delivered} sent, ${failed} failed.`
+        : `${delivered} ${delivered === 1 ? 'delivery completed' : 'deliveries completed'}.`;
       this.toasts.show(summary, failed ? 'info' : 'success');
       await this.router.navigate(['/notifications']);
       return;
@@ -149,7 +149,7 @@ export class NotificationCompose {
       if (errors.length > 0) {
         return errors;
       }
-      this.errorMessage.set(apiErrorMessage(error, 'No pudimos crear la notificación.'));
+      this.errorMessage.set(apiErrorMessage(error, 'Could not create the notification.'));
       return;
     }
   }

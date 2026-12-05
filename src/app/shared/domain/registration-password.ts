@@ -29,23 +29,23 @@ export function registrationPasswordError(
 ): string | undefined {
   const characters = [...password];
   if (characters.length < 8 || characters.length > 128) {
-    return 'Usa de 8 a 128 caracteres.';
+    return 'Use 8 to 128 characters.';
   }
   if (!password.trim() || new Set(characters).size === 1) {
-    return 'Usa una combinación de caracteres.';
+    return 'Use a mix of characters.';
   }
 
   const normalized = password.normalize('NFC').toLowerCase();
   if (commonPasswords.has(normalized)) {
-    return 'Elige una contraseña menos común.';
+    return 'Choose a less common password.';
   }
   const identifier = username.trim().normalize('NFC').toLowerCase();
   if ([...identifier].length >= 4 && normalized.includes(identifier)) {
-    return 'La contraseña no puede contener tu usuario.';
+    return 'Your password cannot contain your username.';
   }
   const emailName = email.trim().normalize('NFC').toLowerCase().split('@', 1)[0];
   if ([...emailName].length >= 4 && normalized.includes(emailName)) {
-    return 'La contraseña no puede contener el nombre de tu correo.';
+    return 'Your password cannot contain the part of your email before the @ sign.';
   }
   return undefined;
 }

@@ -8,12 +8,12 @@ export function validateText<K extends PathKind>(
   validate(field, ({ value }) => {
     const length = [...value().trim()].length;
     if (length === 0) {
-      return { kind: 'required', message: 'Completa este campo.' };
+      return { kind: 'required', message: 'This field is required.' };
     }
     if (length < min || length > max) {
       return {
         kind: 'length',
-        message: min === 1 ? `Máximo ${max} caracteres.` : `De ${min} a ${max} caracteres.`,
+        message: min === 1 ? `Use at most ${max} characters.` : `Use ${min} to ${max} characters.`,
       };
     }
     return undefined;

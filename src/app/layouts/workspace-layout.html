@@ -1,6 +1,6 @@
 <div class="workspace-shell">
   <header class="mobile-header">
-    <a class="brand" routerLink="/notifications" aria-label="Inicio de Dispatch">
+    <a class="brand" routerLink="/notifications" aria-label="Dispatch home">
       <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Dispatch</span>
     </a>
     <button
@@ -10,29 +10,29 @@
       aria-controls="workspace-navigation"
       (click)="menuOpen.set(!menuOpen())"
     >
-      Menú
+      Menu
     </button>
   </header>
 
   <aside id="workspace-navigation" class="sidebar" [class.sidebar--open]="menuOpen()">
     <div>
-      <a class="brand desktop-brand" routerLink="/notifications" aria-label="Inicio de Dispatch">
+      <a class="brand desktop-brand" routerLink="/notifications" aria-label="Dispatch home">
         <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span
         ><span>Dispatch</span>
       </a>
-      <nav aria-label="Navegación principal">
+      <nav aria-label="Main navigation">
         <a
           routerLink="/notifications"
           routerLinkActive="active"
           [routerLinkActiveOptions]="{ exact: true }"
           (click)="closeMenu()"
-          ><app-icon name="archive" />Notificaciones</a
+          ><app-icon name="archive" />Notifications</a
         >
         <a routerLink="/compose" routerLinkActive="active" (click)="closeMenu()"
-          ><app-icon name="compose" />Nueva</a
+          ><app-icon name="compose" />New</a
         >
         <a routerLink="/profile" routerLinkActive="active" (click)="closeMenu()"
-          ><app-icon name="profile" />Perfil</a
+          ><app-icon name="profile" />Profile</a
         >
       </nav>
     </div>
@@ -45,7 +45,7 @@
         ><strong>{{ auth.user()?.first_name }} {{ auth.user()?.last_name }}</strong
         ><small>{{ auth.user()?.email }}</small></span
       >
-      <button type="button" class="logout-button" (click)="logout()" aria-label="Cerrar sesión">
+      <button type="button" class="logout-button" (click)="logout()" aria-label="Sign out">
         <app-icon name="logout" />
       </button>
     </div>
@@ -56,7 +56,7 @@
       type="button"
       class="scrim"
       (click)="closeMenu()"
-      aria-label="Cerrar navegación"
+      aria-label="Close navigation"
     ></button>
   }
   <main><router-outlet /></main>

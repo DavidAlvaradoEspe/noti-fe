@@ -128,7 +128,7 @@ export class AuthService {
       }
       const user = this.currentUser();
       if (!user) {
-        return throwError(() => new Error('No hay una sesión activa'));
+        return throwError(() => new Error('There is no active session'));
       }
 
       return this.http.patch<UserPrivate>(`${this.config.apiBaseUrl}/users/${user.id}`, input).pipe(
@@ -146,7 +146,7 @@ export class AuthService {
       }
       const user = this.currentUser();
       if (!user) {
-        return throwError(() => new Error('No hay una sesión activa'));
+        return throwError(() => new Error('There is no active session'));
       }
 
       return this.http.delete<void>(`${this.config.apiBaseUrl}/users/${user.id}`).pipe(
@@ -188,7 +188,7 @@ export class AuthService {
     this.clearExpiryTimer();
     const expiresAt = this.readExpiry(token);
     if (!expiresAt || expiresAt <= Date.now()) {
-      throw new Error('El token de acceso no es válido o ya venció');
+      throw new Error('The access token is invalid or has expired');
     }
 
     this.invalidateRequests();
