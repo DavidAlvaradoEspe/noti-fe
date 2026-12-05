@@ -1,11 +1,18 @@
 <main class="auth-shell">
-  <section class="form-panel" aria-labelledby="auth-title">
+  <section
+    class="form-panel"
+    [class.form-panel--wide]="mode() === 'register'"
+    aria-labelledby="auth-title"
+  >
     <a class="brand" routerLink="/" aria-label="Dispatch home">
       <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
       Dispatch
     </a>
     @if (mode() === 'login') {
-      <h1 id="auth-title">Sign in</h1>
+      <header class="auth-header">
+        <h1 id="auth-title">Sign in</h1>
+        <p class="auth-subtitle">Enter your credentials to access your workspace.</p>
+      </header>
       @if (sessionExpired()) {
         <p class="notice" role="status">Your session expired. Sign in again.</p>
       }
@@ -83,7 +90,10 @@
       </form>
       <p class="switch-copy">Need an account? <a routerLink="/register">Create account</a></p>
     } @else {
-      <h1 id="auth-title">Create account</h1>
+      <header class="auth-header">
+        <h1 id="auth-title">Create account</h1>
+        <p class="auth-subtitle">Set up your Dispatch account to start sending notifications.</p>
+      </header>
       <form [formRoot]="registrationForm">
         <div class="two-column">
           <div class="field">
