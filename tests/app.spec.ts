@@ -107,7 +107,7 @@ test('signs in without sending a password breach check', async ({ page }) => {
   await page.clock.install();
   await page.getByLabel('Password', { exact: true }).fill('test-login-only');
   await page.clock.runFor(600);
-  await expect(page.getByText(/appeared in a data breach/)).toBeHidden();
+  await expect(page.getByText(/was found in a known data breach/)).toBeHidden();
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page).toHaveURL(/\/notifications$/);
   expect(checks).toBe(0);
@@ -144,7 +144,7 @@ test('checks the settled registration password and warns without blocking accoun
   expect(checked.length).toBe(0);
   await page.clock.runFor(150);
   await page.clock.resume();
-  await expect(page.getByText(/appeared in a data breach/)).toBeVisible();
+  await expect(page.getByText(/was found in a known data breach/)).toBeVisible();
   expect(checked.length).toBe(1);
   expect(checked[0] === 'test-settled').toBe(true);
 
@@ -155,6 +155,33 @@ test('checks the settled registration password and warns without blocking accoun
   await expect(password).toHaveAttribute('type', 'password');
 
   await page.getByLabel('Confirm password').fill('test-settled');
+  await page.getByRole('button', { name: 'Create account', exact: true }).click();
+  await expect(page).toHaveURL(/\/login\?registered=true$/);
+});
+
+test('lets users dismiss the warning until the password changes', async ({ page }) => {
+  await page.route('**/api/v1/auth/password-check', (route) =>
+    route.fulfill({ json: { compromised: true } }),
+  );
+  await openRegistration(page);
+  const password = page.getByLabel('Password', { exact: true });
+  const warning = page.getByText(/was found in a known data breach/);
+  const closeWarning = page.getByRole('button', { name: 'Close password warning' });
+
+  await password.fill('test-dismissed');
+  await expect(warning).toBeVisible();
+  await closeWarning.click();
+  await expect(warning).toBeHidden();
+  await expect(password).toBeFocused();
+  await expect(password).not.toHaveAttribute('aria-describedby', 'password-breach-warning');
+
+  await page.getByLabel('Last name').fill('Parker');
+  await expect(warning).toBeHidden();
+
+  await password.fill('test-next-password');
+  await expect(warning).toBeVisible();
+  await closeWarning.click();
+  await page.getByLabel('Confirm password').fill('test-next-password');
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
   await expect(page).toHaveURL(/\/login\?registered=true$/);
 });
@@ -195,7 +222,7 @@ test('ignores a stale breach response and permits account creation while the cur
     await currentStarted.promise;
     releaseStale.resolve();
     await staleFinished.promise;
-    await expect(page.getByText(/appeared in a data breach/)).toBeHidden();
+    await expect(page.getByText(/was found in a known data breach/)).toBeHidden();
 
     await page.getByLabel('Confirm password').fill('test-current');
     await page.getByRole('button', { name: 'Create account', exact: true }).click();
@@ -214,7 +241,7 @@ test('allows account creation when the password check fails', async ({ page }) =
   );
   await page.getByLabel('Password', { exact: true }).fill('test-unavailable');
   await failedCheck;
-  await expect(page.getByText(/appeared in a data breach/)).toBeHidden();
+  await expect(page.getByText(/was found in a known data breach/)).toBeHidden();
   await page.getByLabel('Confirm password').fill('test-unavailable');
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
   await expect(page).toHaveURL(/\/login\?registered=true$/);
@@ -279,14 +306,14 @@ test('validates registration confirmation and maps API errors back to the form',
 test('keeps the session in the current tab and clears it on sign-out', async ({ page }) => {
   await signIn(page);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('heading', { name: 'Notifications' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Notifications' })).toBeVisible();
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
   expect(await page.evaluate(() => sessionStorage.length)).toBe(1);
   expect(await page.evaluate(() => sessionStorage.getItem('dispatch.access_token'))).toBeTruthy();
 
   await page.reload();
   await expect(page).toHaveURL(/\/notifications$/);
-  await expect(page.getByRole('heading', { name: 'Notifications' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Notifications' })).toBeVisible();
 
   const menuButton = page.getByRole('button', { name: 'Menu' });
   if (await menuButton.isVisible()) {
@@ -312,6 +339,7 @@ test('rejects an expired token restored from session storage', async ({ page }) 
 test('creates a notification with a validated destination', async ({ page }) => {
   await signIn(page);
   await page.locator('main').getByRole('link', { name: 'New' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'New notification' })).toBeVisible();
   const submit = page.getByRole('button', { name: 'Send', exact: true });
   await page.getByLabel('Title').fill('   ');
   await page.getByRole('textbox', { name: 'Message', exact: true }).fill('x'.repeat(1001));
@@ -333,7 +361,10 @@ test('creates a notification with a validated destination', async ({ page }) => 
   await submit.click();
 
   await expect(page).toHaveURL(/\/notifications$/);
-  await expect(page.getByText('1 delivery completed.')).toBeVisible();
+  const deliveryToast = page.getByText('1 delivery completed.');
+  await expect(deliveryToast).toBeVisible();
+  await page.getByRole('button', { name: 'Close notification' }).click();
+  await expect(deliveryToast).toBeHidden();
 });
 
 test('validates and trims notification edits before saving', async ({ page }) => {
