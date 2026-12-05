@@ -354,9 +354,16 @@ test('validates and trims notification edits before saving', async ({ page }) =>
   });
   await signIn(page);
 
-  await page.getByRole('button', { name: 'Editar', exact: true }).click();
+  const edit = page.getByRole('button', { name: 'Editar', exact: true });
+  await edit.focus();
+  await edit.press('Enter');
   const dialog = page.getByRole('dialog', { name: 'Actualizar mensaje' });
   const title = dialog.getByLabel('Título');
+  await expect(title).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(edit).toBeFocused();
+  await edit.press('Enter');
   await title.fill('x'.repeat(101));
   await dialog.getByRole('button', { name: 'Guardar', exact: true }).click();
   await expect(dialog.getByText('Máximo 100 caracteres.')).toBeVisible();
@@ -437,9 +444,12 @@ test('paginates large delivery collections and exposes every API field', async (
   await signIn(page);
 
   await expect(page.getByText('120 entregas')).toBeVisible();
-  await page.getByRole('button', { name: 'Ver entregas' }).click();
+  const viewDeliveries = page.getByRole('button', { name: 'Ver entregas' });
+  await viewDeliveries.focus();
+  await viewDeliveries.press('Enter');
   const dialog = page.getByRole('dialog', { name: 'Entregas de “Aviso operativo”' });
   await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Cerrar' })).toBeFocused();
   await expect(dialog.locator('.delivery-detail-row')).toHaveCount(50);
   await expect(dialog.getByText('1–50 de 120')).toBeVisible();
   await expect(dialog.getByText(deliveries[0].destination)).toBeVisible();
@@ -448,4 +458,50 @@ test('paginates large delivery collections and exposes every API field', async (
   await dialog.getByRole('button', { name: 'Siguiente' }).click();
   await expect(dialog.getByText('51–100 de 120')).toBeVisible();
   await expect(dialog.getByText(deliveries[50].destination)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(viewDeliveries).toBeFocused();
+
+  const remove = page.getByRole('button', { name: 'Eliminar', exact: true });
+  await remove.focus();
+  await remove.press('Enter');
+  const confirmation = page.getByRole('alertdialog');
+  await expect(confirmation.getByRole('button', { name: 'Conservar' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(confirmation).toBeHidden();
+  await expect(remove).toBeFocused();
+});
+
+test('retries the failed notification page', async ({ page }) => {
+  const notification = {
+    id: '019acdd2-3f45-7000-8000-000000000020',
+    title: 'Primera página',
+    content: 'Mensaje de prueba',
+    channel: 'EMAIL',
+    created_by: { id: user.id, username: user.username },
+    created_at: '2026-11-24T18:00:00Z',
+    updated_at: '2026-11-24T18:00:00Z',
+    deliveries: [],
+  };
+  let secondPageAttempts = 0;
+  await page.route('**/api/v1/notifications?*', async (route) => {
+    const offset = Number(new URL(route.request().url()).searchParams.get('offset'));
+    if (offset === 8 && ++secondPageAttempts === 1) {
+      await route.fulfill({ status: 500 });
+      return;
+    }
+    await route.fulfill({
+      json: {
+        total: 9,
+        limit: 8,
+        offset,
+        items: [{ ...notification, title: offset === 8 ? 'Segunda página' : notification.title }],
+      },
+    });
+  });
+  await signIn(page);
+  await page.getByRole('button', { name: 'Siguiente' }).click();
+  await page.getByRole('button', { name: 'Reintentar' }).click();
+  await expect(page.getByText('Segunda página', { exact: true })).toBeVisible();
+  expect(secondPageAttempts).toBe(2);
 });

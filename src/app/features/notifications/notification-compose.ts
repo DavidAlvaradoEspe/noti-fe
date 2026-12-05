@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { form, FormField, FormRoot, validate } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -22,6 +30,7 @@ import { ToastService } from '../../shared/ui/toast.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NotificationCompose {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly api = inject(NotificationApi);
   private readonly router = inject(Router);
   private readonly toasts = inject(ToastService);
@@ -107,13 +116,19 @@ export class NotificationCompose {
 
     try {
       const created = await firstValueFrom(
-        this.api.create({
-          title: value.title.trim(),
-          content: value.content.trim(),
-          channel: value.channel,
-          destinations: value.destinations,
-        }),
+        this.api
+          .create({
+            title: value.title.trim(),
+            content: value.content.trim(),
+            channel: value.channel,
+            destinations: value.destinations,
+          })
+          .pipe(takeUntilDestroyed(this.destroyRef)),
+        { defaultValue: null },
       );
+      if (!created || this.destroyRef.destroyed) {
+        return;
+      }
       const delivered = created.deliveries.filter((item) => item.delivery_status === 'SENT').length;
       const failed = created.deliveries.filter((item) => item.delivery_status === 'FAILED').length;
       const summary = failed
@@ -123,6 +138,9 @@ export class NotificationCompose {
       await this.router.navigate(['/notifications']);
       return;
     } catch (error) {
+      if (this.destroyRef.destroyed) {
+        return;
+      }
       const errors = apiFieldErrors(error, {
         title: this.form.title,
         content: this.form.content,

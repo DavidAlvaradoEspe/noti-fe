@@ -19,12 +19,13 @@ import {
 import { NotificationApi } from '../../core/notifications/notification-api';
 import { validateText } from '../../shared/forms/text-validation';
 import { AppIcon, IconName } from '../../shared/ui/app-icon';
+import { Modal } from '../../shared/ui/modal';
 import { ToastService } from '../../shared/ui/toast.service';
 import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-notification-list',
-  imports: [DatePipe, FormField, FormRoot, RouterLink, AppIcon],
+  imports: [DatePipe, FormField, FormRoot, RouterLink, AppIcon, Modal],
   templateUrl: './notification-list.html',
   styleUrls: ['./notification-list.scss', './notification-deliveries.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,6 +34,7 @@ export class NotificationList implements OnInit {
   private readonly api = inject(NotificationApi);
   private readonly toasts = inject(ToastService);
   private readonly pageSize = 8;
+  private requestedPage = 0;
 
   protected readonly page = signal(0);
   protected readonly result = signal<PaginatedResponse<NotificationRecord> | null>(null);
@@ -197,6 +199,12 @@ export class NotificationList implements OnInit {
     }
   }
 
+  protected closeDelete(): void {
+    if (!this.saving()) {
+      this.deleting.set(null);
+    }
+  }
+
   protected confirmDelete(): void {
     const notification = this.deleting();
     if (!notification || this.saving()) {
@@ -234,10 +242,11 @@ export class NotificationList implements OnInit {
   }
 
   protected retry(): void {
-    this.loadPage(this.page());
+    this.loadPage(this.requestedPage);
   }
 
   private loadPage(page: number): void {
+    this.requestedPage = page;
     this.loading.set(true);
     this.errorMessage.set(null);
     this.api

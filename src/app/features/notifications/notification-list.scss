@@ -300,18 +300,14 @@ time {
   width: 11rem;
 }
 
-.dialog-backdrop {
-  position: fixed;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
+.dialog::backdrop {
   background: rgba(32, 37, 34, 0.46);
   backdrop-filter: blur(4px);
-  z-index: 30;
 }
 .dialog {
-  width: min(100%, 34rem);
+  width: min(calc(100% - 2rem), 34rem);
+  max-height: calc(100dvh - 2rem);
+  color: inherit;
   padding: 1.5rem;
   border: 1px solid var(--line);
   border-radius: 1rem;

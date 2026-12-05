@@ -73,6 +73,10 @@ form {
   background: var(--accent-soft);
   box-shadow: inset 0 -3px var(--accent);
 }
+.channel-options label:has(input:focus-visible) {
+  outline: 2px solid var(--accent-dark);
+  outline-offset: -3px;
+}
 .channel-options input {
   position: absolute;
   opacity: 0;

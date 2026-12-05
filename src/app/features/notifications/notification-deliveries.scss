@@ -1,6 +1,6 @@
-.dialog--deliveries {
+.dialog--deliveries[open] {
   display: flex;
-  width: min(100%, 70rem);
+  width: min(calc(100% - 2rem), 70rem);
   max-height: min(52rem, calc(100dvh - 2rem));
   flex-direction: column;
   padding: 0;
@@ -176,7 +176,7 @@
 }
 
 @media (max-width: 767px) {
-  .dialog--deliveries {
+  .dialog--deliveries[open] {
     max-height: calc(100dvh - 1rem);
   }
   .delivery-dialog-header {
