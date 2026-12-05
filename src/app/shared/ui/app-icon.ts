@@ -8,7 +8,9 @@ export type IconName =
   | 'email'
   | 'eye'
   | 'eye-off'
+  | 'info'
   | 'logout'
+  | 'plus'
   | 'profile'
   | 'push'
   | 'sms';
@@ -50,8 +52,15 @@ export type IconName =
             d="M3 3l18 18M10 6.2c.6-.1 1.3-.2 2-.2 6.5 0 10 6 10 6a16 16 0 0 1-3.3 3.4M6 8a16 16 0 0 0-4 4s3.5 6 10 6c1.3 0 2.5-.2 3.5-.6"
           />
         }
+        @case ('info') {
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 16v-4M12 8h.01" />
+        }
         @case ('logout') {
           <path d="M10 4H5v16h5M14 8l4 4-4 4M8 12h10" />
+        }
+        @case ('plus') {
+          <path d="M12 5v14M5 12h14" />
         }
         @case ('profile') {
           <circle cx="12" cy="8" r="4" />
