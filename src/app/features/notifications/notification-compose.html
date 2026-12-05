@@ -1,6 +1,7 @@
 <section class="compose-shell">
-  <header>
+  <header class="page-header">
     <h1>New notification</h1>
+    <p class="page-subtitle">Compose a message and select your delivery channel.</p>
   </header>
 
   <form [formRoot]="form">
@@ -37,22 +38,28 @@
           </label>
         </div>
         @if (form.channel().value() === 'EMAIL') {
-          <p class="sandbox-note">
-            Demo mode: email delivery runs in Amazon SES Sandbox, so unverified recipients are
-            recorded as failed. Contact me on
-            <a
-              href="https://www.linkedin.com/in/david-alvarado-dev/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >LinkedIn</a
-            >
-            to verify an address.
-          </p>
+          <div class="sandbox-note">
+            <app-icon name="info" />
+            <p>
+              Demo mode: email delivery runs in Amazon SES Sandbox, so unverified recipients are
+              recorded as failed. Contact me on
+              <a
+                href="https://www.linkedin.com/in/david-alvarado-dev/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >LinkedIn</a
+              >
+              to verify an address.
+            </p>
+          </div>
         }
       </fieldset>
 
       <div class="field">
-        <label for="notification-title">Title</label>
+        <div class="field-header">
+          <label for="notification-title">Title</label>
+          <span class="field-counter">{{ titleLength() }} / 100</span>
+        </div>
         <input
           id="notification-title"
           [formField]="form.title"
@@ -65,13 +72,14 @@
           <p id="notification-title-error" class="field-error">
             {{ form.title().errors()[0]?.message }}
           </p>
-        } @else {
-          <p class="field-hint">{{ titleLength() }} / 100</p>
         }
       </div>
 
       <div class="field">
-        <label for="notification-content">Message</label>
+        <div class="field-header">
+          <label for="notification-content">Message</label>
+          <span class="field-counter">{{ contentLength() }} / 1000</span>
+        </div>
         <textarea
           id="notification-content"
           [formField]="form.content"
@@ -86,8 +94,6 @@
           <p id="notification-content-error" class="field-error">
             {{ form.content().errors()[0]?.message }}
           </p>
-        } @else {
-          <p class="field-hint">{{ contentLength() }} / 1000</p>
         }
       </div>
 

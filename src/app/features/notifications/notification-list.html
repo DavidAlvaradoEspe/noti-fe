@@ -1,7 +1,10 @@
 <section class="page-shell">
   <header class="page-header">
-    <h1 #listHeading tabindex="-1">Notifications</h1>
-    <a class="primary-button" routerLink="/compose"><app-icon name="compose" />New</a>
+    <div class="header-copy">
+      <h1 #listHeading tabindex="-1">Notifications</h1>
+      <p class="page-subtitle">Track delivery status across your email, SMS, and push messages.</p>
+    </div>
+    <a class="primary-button" routerLink="/compose"><app-icon name="plus" />New</a>
   </header>
 
   <div class="metrics" aria-label="Page summary">
@@ -9,10 +12,10 @@
       <span>Total</span><strong>{{ result()?.total ?? '—' }}</strong>
     </div>
     <div>
-      <span>Sent</span><strong>{{ sentCount() }}</strong>
+      <span>Sent</span><strong class="metric-value--sent">{{ sentCount() }}</strong>
     </div>
     <div>
-      <span>Failed</span><strong>{{ failedCount() }}</strong>
+      <span>Failed</span><strong class="metric-value--failed">{{ failedCount() }}</strong>
     </div>
   </div>
 
