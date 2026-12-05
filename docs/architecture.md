@@ -2,7 +2,7 @@
 
 ## Boundaries
 
-This is a separate Angular 22 application. The FastAPI project at `C:\Users\freal\PycharmProjects\noti-api-original` and the reference Angular project at `C:\Users\David\WebstormProjects\my-useless-degree-fe` are read-only dependencies; neither is modified by this repository.
+This is a standalone Angular 22 frontend for the [Noti API](https://github.com/DavidAlvaradoEspe/noti-api).
 
 The application uses standalone OnPush components, lazy feature routes, Signals for local UI/authentication state, and RxJS for HTTP request lifecycles. `core` owns configuration, authentication, contract types, and API clients. `features` owns account access, notification workflows, and profile management. Channel-specific destination rules live in `shared/domain` without Angular dependencies.
 
@@ -24,4 +24,4 @@ Registration uses a debounced, advisory `POST /v1/auth/password-check` request. 
 
 ## UI and accessibility
 
-The visual system borrows the reference project's disciplined typography and component boundaries without copying its product branding or duck artwork. The dashboard uses one desaturated teal accent, local fonts, keyboard-visible focus, semantic dialogs, responsive single-column fallbacks, skeleton loading, empty/error states, and reduced-motion handling.
+The dashboard uses one desaturated teal accent, local fonts, keyboard-visible focus, semantic dialogs, responsive single-column fallbacks, skeleton loading, empty/error states, and reduced-motion handling.

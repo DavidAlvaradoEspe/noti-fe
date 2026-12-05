@@ -1,42 +1,128 @@
-# Dispatch frontend
+# Dispatch
 
-Angular 22 client for the read-only FastAPI project at `C:\Users\freal\PycharmProjects\noti-api-original`. It provides registration, tab-scoped JWT login, notification delivery management, and profile management.
+Dispatch is a **Spanish-language notification workspace** built with **Angular 22**, **TypeScript**, and **Signal Forms**. Create email, SMS, and push notifications, then inspect delivery outcomes for each recipient. The frontend connects to the versioned [Noti API](https://github.com/DavidAlvaradoEspe/noti-api) built with FastAPI.
 
-## Requirements
+![Dispatch dashboard showing sample email, SMS, and push notifications with delivery summaries](docs/images/dispatch-dashboard.png)
 
-- Node.js 24
-- npm 11
-- FastAPI running at `http://127.0.0.1:8000`
+_Dashboard preview with synthetic data._
 
-## Local development
+## Demo & Related Project
 
-```powershell
-npm install
+- [Noti API source and setup instructions](https://github.com/DavidAlvaradoEspe/noti-api)
+- [Live API documentation](https://api.mysitepage.me/docs) and [readiness check](https://api.mysitepage.me/health/ready)
+- Run the frontend locally at `http://localhost:4300` using the steps below.
+
+### Quick Try in Dispatch
+
+1. Open **Crear cuenta** and complete the registration form.
+2. Sign in, open **Nueva**, and choose a notification channel.
+3. Add a recipient, enter a title and message, and select **Enviar**.
+4. Open **Ver entregas** to inspect delivery IDs and filter by status.
+
+> The companion backend uses Amazon SES for email and simulates SMS and push. The public backend demo runs SES in sandbox mode, where email delivery is limited to verified recipients.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser["Browser"] --> UI["Angular 22 · Dispatch"]
+    UI -->|"Requests under /api/v1"| Proxy["Same-origin proxy"]
+    Proxy -->|"Requests under /v1"| API["FastAPI · Noti API"]
+    OpenAPI["OpenAPI snapshot"] -->|openapi-typescript| Types["Generated TypeScript types"]
+    Types --> UI
+```
+
+Standalone OnPush components and lazy routes keep feature state local. Signal Forms handle field and cross-field validation. The HTTP clients own API calls, and the recipient policy lives in plain TypeScript. See [the architecture notes](docs/architecture.md) for session and routing details.
+
+## Features
+
+- **Account access and password feedback.** Registration checks password confirmation and gives an advisory breach warning after a 400 ms debounce. Sign-in uses the API’s OAuth2 password flow.
+- **Tab-scoped sessions.** A validated JWT survives reloads in the same tab. Sign-out, expiration, and account deactivation clear the session. Late responses from a previous session cannot overwrite the current profile.
+- **Notification workflows.** Create, edit, and remove notifications. Validate recipients by channel and browse a paginated notification history.
+- **Delivery inspection.** Filter recipient deliveries by status and inspect each delivery ID in a keyboard-accessible dialog.
+- **Profile management.** Update account details and confirm account deactivation by entering the account username.
+
+## Prerequisites
+
+- Node.js 24 and npm 11
+- [Noti API](https://github.com/DavidAlvaradoEspe/noti-api) running on `http://127.0.0.1:8000` for the full local workflow
+- Port `4300` for development and port `4301` for browser tests
+
+## How to Run the App
+
+Start the backend using its [local setup instructions](https://github.com/DavidAlvaradoEspe/noti-api#how-to-run-the-app), then run:
+
+```sh
+git clone https://github.com/DavidAlvaradoEspe/noti-fe.git
+cd noti-fe
+npm ci
 npm start
 ```
 
-Open `http://localhost:4300`. The Angular development proxy forwards `/api/v1/*` to FastAPI as `/v1/*`. The access token is retained in `sessionStorage`, so reloads keep the session within the same browser tab. Closing the tab, signing out, token expiration, or an authenticated `401` clears it.
+Open `http://localhost:4300`. The development proxy forwards `/api/v1/*` to the backend as `/v1/*`.
 
-## Contract generation
+For a production build, run `npm run build`. Serve the browser assets with an SPA route fallback and configure the host to forward `/api/v1/*` to the API with the same path rewrite.
 
-The committed OpenAPI snapshot came from FastAPI's `app.openapi()` output. After an authorized backend contract update, refresh `contracts/openapi.json`, then run:
+## How to Run the Tests
 
-```powershell
-npm run api:generate
-```
-
-The contract generator has its own TypeScript 5 tool environment under `tools/contracts`; Angular continues using TypeScript 6 without peer overrides.
-
-## Validation
-
-```powershell
+```sh
 npm run verify
 npx playwright install chromium
 npm run test:e2e
 ```
 
-On Linux, run `npx playwright install --with-deps chromium` if system dependencies are missing.
+`verify` runs Angular template and TypeScript checks, formatting, Vitest, the production build, and the npm dependency audit. Playwright runs desktop Chromium and Pixel 7 emulation against mocked API responses, so browser tests need no running FastAPI instance and trigger no real deliveries. On Linux, use `npx playwright install --with-deps chromium` to install browser system dependencies.
 
-Playwright intercepts API requests and does not create users, notifications, or deliveries in the FastAPI database.
+## Tech Stack
 
-See [docs/architecture.md](docs/architecture.md) for component boundaries, JWT behavior, and the versioned API.
+- **Frontend** — Angular 22, Signal Forms, RxJS 7, TypeScript 6, and SCSS
+- **API integration** — FastAPI, OpenAPI, and `openapi-typescript`
+- **Testing and tooling** — Angular CLI, Vitest, Playwright, Prettier, Node.js 24, and npm 11
+
+## Decisions Made
+
+- **Versioned contract with generated types.** The checked-in OpenAPI snapshot makes client expectations reviewable. When the schema changes, export the new snapshot to `contracts/openapi.json`, run `npm ci --prefix tools/contracts`, then run `npm run api:generate`.
+- **Advisory breach checks during registration.** The form cancels stale requests as the password changes. A positive result prompts the user to choose a different password. Account creation can proceed if the check is pending or unavailable.
+- **Session isolation.** The access token lives in memory and one `sessionStorage` key. Profile data stays in memory, and FastAPI enforces authentication and account ownership.
+- **Deterministic browser tests.** Stable API fixtures exercise real navigation, form behavior, keyboard interactions, and error states without external services.
+
+## Areas to Improve
+
+- Serve a hosted frontend preview alongside the public API.
+- Add server-side delivery pagination and filtering when supported by the API. The current client paginates the deliveries embedded in each notification response.
+
+## Project Structure
+
+```text
+.
+├── contracts/           # Versioned OpenAPI snapshot
+├── docs/                # Architecture notes and dashboard preview
+├── public/              # Static assets and bundled fonts
+├── src/app/
+│   ├── core/            # Auth, API configuration, generated types, and HTTP clients
+│   ├── features/        # Registration, notifications, and profile screens
+│   ├── layouts/         # Authenticated workspace shell
+│   └── shared/          # Domain policies, form validation, and UI primitives
+├── tests/               # Playwright browser tests
+└── tools/contracts/     # OpenAPI type-generation toolchain
+```
+
+## Routes & Configuration
+
+| Route            | Purpose                                           |
+| ---------------- | ------------------------------------------------- |
+| `/register`      | Create an account                                 |
+| `/login`         | Sign in                                           |
+| `/notifications` | Browse notifications and inspect deliveries       |
+| `/compose`       | Create a notification                             |
+| `/profile`       | Manage account details and deactivate the account |
+
+The API base path is configured in [`app-config.ts`](src/app/core/config/app-config.ts). The local backend target and path rewrite are defined in [`proxy.conf.json`](proxy.conf.json).
+
+## Development Approach
+
+The frontend was built with AI-assisted implementation and review, using the backend’s OpenAPI schema as the contract and browser tests to verify behavior.
+
+## Font Credits
+
+The bundled fonts are distributed under the SIL Open Font License 1.1. See the included notices for [DM Sans](public/assets/fonts/dm-sans-OFL.txt) and [IBM Plex Mono](public/assets/fonts/ibm-plex-mono-OFL.txt).
