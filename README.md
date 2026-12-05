@@ -1,5 +1,7 @@
 # Dispatch
 
+[![CI/CD](https://github.com/DavidAlvaradoEspe/noti-fe/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/DavidAlvaradoEspe/noti-fe/actions/workflows/ci-cd.yml)
+
 Dispatch is a **notification workspace** built with **Angular 22**, **TypeScript**, and **Signal Forms**. Create email, SMS, and push notifications, then inspect delivery outcomes for each recipient. The frontend connects to the versioned [Noti API](https://github.com/DavidAlvaradoEspe/noti-api) built with FastAPI.
 
 ![Dispatch dashboard showing sample email, SMS, and push notifications with delivery summaries](docs/images/dispatch-dashboard.png)
