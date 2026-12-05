@@ -31,8 +31,11 @@ The contract generator has its own TypeScript 5 tool environment under `tools/co
 
 ```powershell
 npm run verify
+npx playwright install chromium
 npm run test:e2e
 ```
+
+On Linux, run `npx playwright install --with-deps chromium` if system dependencies are missing.
 
 Playwright intercepts API requests and does not create users, notifications, or deliveries in the FastAPI database.
 
