@@ -27,15 +27,24 @@ _Dashboard preview with synthetic data._
 
 ```mermaid
 flowchart LR
-    Browser["Browser"] --> UI["Angular 22 · Dispatch"]
-    UI -->|"Production: https://api.mysitepage.me/v1"| API["FastAPI · Noti API"]
-    UI -->|"Local dev: /api/v1"| Proxy["Dev proxy"]
-    Proxy -->|"/v1"| API
-    OpenAPI["OpenAPI snapshot"] -->|openapi-typescript| Types["Generated TypeScript types"]
-    Types --> UI
+    subgraph Hosting["Production Hosting"]
+        DNS["Cloudflare DNS (mysitepage.me)"] --> CF["AWS CloudFront (ACM TLS + OAC)"]
+        CF --> S3["Private AWS S3 Bucket"]
+    end
+
+    Browser["Browser · Angular 22 SPA"] -->|"Static assets"| DNS
+    Browser -->|"Prod HTTPS + CORS: api.mysitepage.me/v1"| API["FastAPI · Noti API"]
+    Browser -.->|"Local dev: /api/v1"| Proxy["Angular Dev Proxy"]
+    Proxy -.->|"/v1"| API
+
+    subgraph Pipeline["CI/CD & Contract"]
+        GHA["GitHub Actions (AWS OIDC)"] -->|"s3 sync"| S3
+        GHA -->|"Invalidation"| CF
+        OpenAPI["contracts/openapi.json"] -->|"openapi-typescript"| Types["Generated TS Types"]
+    end
 ```
 
-Standalone OnPush components and lazy routes keep feature state local. Signal Forms handle field and cross-field validation. The HTTP clients own API calls, and the recipient policy lives in plain TypeScript. See [the architecture notes](docs/architecture.md) for session and routing details.
+Standalone OnPush components and lazy routes keep feature state local. Signal Forms handle field and cross-field validation, HTTP clients own API calls, and channel recipient policies live in plain TypeScript. In production, the static bundle is hosted in a private AWS S3 bucket behind CloudFront (with Origin Access Control, ACM TLS, and SPA `403`/`404` → `/index.html` fallback), fronted by Cloudflare DNS, and deployed automatically on pushes to `main` via GitHub Actions using AWS OIDC. See [the architecture notes](docs/architecture.md) for session, routing, and deployment details.
 
 ## Features
 
@@ -80,6 +89,7 @@ npm run test:e2e
 
 - **Frontend** — Angular 22, Signal Forms, RxJS 7, TypeScript 6, and SCSS
 - **API integration** — FastAPI, OpenAPI, and `openapi-typescript`
+- **Hosting & CI/CD** — AWS S3 (private + OAC), AWS CloudFront, AWS ACM, Cloudflare DNS, and GitHub Actions (AWS OIDC)
 - **Testing and tooling** — Angular CLI, Vitest, Playwright, Prettier, Node.js 24, and npm 11
 
 ## Decisions Made
@@ -97,9 +107,10 @@ npm run test:e2e
 
 ```text
 .
+├── .github/workflows/   # CI/CD verification and AWS OIDC deployment to S3 + CloudFront
 ├── contracts/           # Versioned OpenAPI snapshot
 ├── docs/                # Architecture notes and dashboard preview
-├── public/              # Static assets and bundled fonts
+├── public/              # Static assets and bundled fallback fonts
 ├── src/
 │   ├── app/
 │   │   ├── core/        # Auth, API configuration, generated types, and HTTP clients
@@ -129,4 +140,4 @@ The frontend was built with AI-assisted implementation and review, using the bac
 
 ## Font Credits
 
-The bundled fonts are distributed under the SIL Open Font License 1.1. See the included notices for [DM Sans](public/assets/fonts/dm-sans-OFL.txt) and [IBM Plex Mono](public/assets/fonts/ibm-plex-mono-OFL.txt).
+Primary typography (`Mulish`, `Instrument Sans`, and `Spline Sans Mono`) is loaded via Google Fonts under the SIL Open Font License 1.1. The bundled local fallback fonts are also distributed under the SIL Open Font License 1.1; see the included notices for [DM Sans](public/assets/fonts/dm-sans-OFL.txt) and [IBM Plex Mono](public/assets/fonts/ibm-plex-mono-OFL.txt).
