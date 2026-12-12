@@ -208,6 +208,33 @@
           }
         </div>
         <div class="field">
+          <label for="invitation-code">Invitation code</label>
+          <input
+            id="invitation-code"
+            [formField]="registrationForm.invitationCode"
+            autocomplete="off"
+            spellcheck="false"
+            [attr.aria-invalid]="
+              registrationForm.invitationCode().touched() &&
+              registrationForm.invitationCode().invalid()
+            "
+            [attr.aria-describedby]="
+              registrationForm.invitationCode().touched() &&
+              registrationForm.invitationCode().invalid()
+                ? 'invitation-code-error'
+                : null
+            "
+          />
+          @if (
+            registrationForm.invitationCode().touched() &&
+            registrationForm.invitationCode().invalid()
+          ) {
+            <p class="field-error" id="invitation-code-error">
+              {{ registrationForm.invitationCode().errors()[0]?.message }}
+            </p>
+          }
+        </div>
+        <div class="field">
           <label for="register-password">Password</label>
           <div class="password-input">
             <input

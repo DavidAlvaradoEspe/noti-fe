@@ -75,7 +75,7 @@ export class AuthService {
     });
   }
 
-  register(input: UserCreate): Observable<UserPrivate> {
+  register(input: UserCreate & { invitation_code?: string }): Observable<UserPrivate> {
     return this.http.post<UserPrivate>(`${this.config.apiBaseUrl}/auth/register`, input);
   }
 

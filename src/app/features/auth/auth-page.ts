@@ -52,6 +52,7 @@ export class AuthPage {
     username: '',
     email: '',
     phoneNumber: '',
+    invitationCode: '',
     password: '',
     repeatPassword: '',
   });
@@ -169,6 +170,7 @@ export class AuthPage {
   private async submitRegistration() {
     this.errorMessage.set(null);
     const value = this.registrationModel();
+    const invitationCode = value.invitationCode.trim();
 
     try {
       await firstValueFrom(
@@ -178,10 +180,12 @@ export class AuthPage {
           last_name: value.lastName.trim(),
           email: value.email.trim(),
           phone_number: value.phoneNumber.trim(),
+          ...(invitationCode ? { invitation_code: invitationCode } : {}),
           is_active: true,
           password: value.password,
         }),
       );
+      this.registrationForm.invitationCode().reset('');
       this.registrationForm.password().reset('');
       this.registrationForm.repeatPassword().reset('');
       await this.router.navigate(['/login'], { queryParams: { registered: 'true' } });
@@ -194,6 +198,7 @@ export class AuthPage {
         last_name: fields.lastName,
         email: fields.email,
         phone_number: fields.phoneNumber,
+        invitation_code: fields.invitationCode,
         password: fields.password,
       });
       if (errors.length > 0) {

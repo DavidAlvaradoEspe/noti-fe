@@ -247,6 +247,39 @@ test('allows account creation when the password check fails', async ({ page }) =
   await expect(page).toHaveURL(/\/login\?registered=true$/);
 });
 
+test('submits the invitation code and shows API validation errors on its field', async ({
+  page,
+}) => {
+  const codes: string[] = [];
+  await openRegistration(page);
+  await page.route('**/api/v1/auth/register', async (route) => {
+    codes.push(route.request().postDataJSON().invitation_code);
+    if (codes.length === 1) {
+      await route.fulfill({
+        status: 422,
+        json: { detail: [{ loc: ['body', 'invitation_code'], msg: 'Invalid invitation code' }] },
+      });
+      return;
+    }
+    await route.fulfill({ status: 201, json: user });
+  });
+  await page.getByLabel('Password', { exact: true }).fill('test-registration');
+  await page.getByLabel('Confirm password').fill('test-registration');
+  const invitation = page.getByLabel('Invitation code', { exact: true });
+  const submit = page.getByRole('button', { name: 'Create account', exact: true });
+  await invitation.fill('  Bad-Code  ');
+  await submit.click();
+  await expect(invitation).toHaveAccessibleDescription(
+    'The service rejected this value. Check this field.',
+  );
+  await expect(invitation).toHaveAttribute('aria-invalid', 'true');
+  await expect(page).toHaveURL(/\/register$/);
+  await invitation.fill('Valid-Code');
+  await submit.click();
+  await expect(page).toHaveURL(/\/login\?registered=true$/);
+  expect(codes).toEqual(['Bad-Code', 'Valid-Code']);
+});
+
 test('validates registration confirmation and maps API errors back to the form', async ({
   page,
 }) => {
