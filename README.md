@@ -18,7 +18,7 @@ _Dashboard preview with synthetic data._
 
 1. Open **Create account** and complete the registration form.
 2. Sign in, open **New**, and choose a notification channel.
-3. Add a recipient, enter a title and message, and select **Send**.
+3. Add recipients, enter a title and message, and select **Send**. For email, paste comma-separated addresses or press Enter to add one. Select **×** on a recipient pill to remove it. The backend still enforces its delivery limits.
 4. Open **View deliveries** to inspect delivery IDs and filter by status.
 
 > The companion backend uses Amazon SES for email and simulates SMS and push. The public demo runs SES in sandbox mode, where unverified email recipients are recorded as `FAILED`. Contact me on [LinkedIn](https://www.linkedin.com/in/david-alvarado-dev/) to verify an address.

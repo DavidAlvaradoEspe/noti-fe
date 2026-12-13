@@ -400,6 +400,192 @@ test('creates a notification with a validated destination', async ({ page }) => 
   await expect(deliveryToast).toBeHidden();
 });
 
+test('pastes and edits 1,000 email recipient tags without sending until requested', async ({
+  page,
+}) => {
+  const attempts: unknown[] = [];
+  await page.route('**/api/v1/notifications', async (route) => {
+    if (route.request().method() !== 'POST') {
+      await route.fallback();
+      return;
+    }
+    attempts.push(route.request().postDataJSON());
+    await route.fulfill({
+      status: 429,
+      headers: { 'Retry-After': '60' },
+      json: { detail: 'Recipient quota exceeded' },
+    });
+  });
+  await signIn(page);
+  await page.locator('main').getByRole('link', { name: 'New' }).click();
+  await page.getByLabel('Title').fill('  Arrival window  ');
+  await page.getByRole('textbox', { name: 'Message', exact: true }).fill('  A test message.  ');
+  const input = page.getByRole('textbox', { name: 'Email', exact: true });
+  const send = page.getByRole('button', { name: 'Send', exact: true });
+  const add = page.getByRole('button', { name: 'Add', exact: true });
+  const recipients = page.getByRole('list', { name: 'Recipients' });
+  const addresses = Array.from({ length: 1000 }, (_, index) => `recipient${index}@example.test`);
+  const remove = (email: string) =>
+    recipients.getByRole('button', { name: `Remove ${email}`, exact: true });
+
+  await input.fill('malformed-draft');
+  await input.evaluate(
+    (element, text) => {
+      const clipboardData = new DataTransfer();
+      clipboardData.setData('text/plain', text);
+      element.dispatchEvent(
+        new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData }),
+      );
+    },
+    ` , ${addresses.join(',\n ')}, ${addresses[0].toUpperCase()}, not-an-email, ,`,
+  );
+
+  await expect(recipients.getByRole('listitem')).toHaveCount(1000);
+  await expect(input).toHaveAttribute('autocomplete', 'off');
+  await expect(page.getByText('1000 recipients', { exact: true })).toBeVisible();
+  await expect(page.getByText('1 duplicate skipped.', { exact: true })).toBeVisible();
+  await expect(
+    page.getByText('2 invalid email addresses. Correct or remove them.', { exact: true }),
+  ).toBeVisible();
+  await expect(input).toHaveValue('malformed-draft, not-an-email');
+  expect(await recipients.evaluate((list) => list.scrollHeight > list.clientHeight)).toBe(true);
+  expect(attempts).toEqual([]);
+  await send.click();
+  await expect(input).toHaveValue('malformed-draft, not-an-email');
+  await expect(recipients.getByRole('listitem')).toHaveCount(1000);
+  expect(attempts).toEqual([]);
+
+  await expect(remove(addresses[0])).toHaveText('×');
+  await remove(addresses[0]).focus();
+  await remove(addresses[0]).press('Enter');
+  await expect(remove(addresses[0])).toHaveCount(0);
+  await expect(input).toBeFocused();
+  await expect(page.getByText('999 recipients', { exact: true })).toBeVisible();
+  await input.fill('fixed@example.test, RECIPIENT1@EXAMPLE.TEST');
+  await add.click();
+  await expect(input).toHaveValue('');
+  await expect(page.getByText('1 duplicate skipped.', { exact: true })).toBeVisible();
+  await expect(page.getByText('1000 recipients', { exact: true })).toBeVisible();
+  expect(attempts).toEqual([]);
+
+  await send.click();
+  await expect(page.getByRole('alert')).toHaveText(
+    'Recipient quota exceeded. Try again in 1 minute.',
+  );
+  expect(attempts).toEqual([
+    {
+      title: 'Arrival window',
+      content: 'A test message.',
+      channel: 'EMAIL',
+      destinations: [...addresses.slice(1), 'fixed@example.test'],
+    },
+  ]);
+  await expect(recipients.getByRole('listitem')).toHaveCount(1000);
+  await expect(remove('fixed@example.test')).toBeAttached();
+  await expect(page.getByText('1000 recipients', { exact: true })).toBeVisible();
+});
+
+test('adds single email recipient tags with Enter and comma', async ({ page }) => {
+  const attempts: unknown[] = [];
+  page.on('request', (request) => {
+    if (
+      new URL(request.url()).pathname === '/api/v1/notifications' &&
+      request.method() === 'POST'
+    ) {
+      attempts.push(request.postDataJSON());
+    }
+  });
+  await signIn(page);
+  await page.locator('main').getByRole('link', { name: 'New' }).click();
+  await page.getByLabel('Title').fill('Arrival window');
+  await page.getByRole('textbox', { name: 'Message', exact: true }).fill('A test message.');
+  const input = page.getByRole('textbox', { name: 'Email', exact: true });
+  await input.fill('not-an-email');
+  await input.press('Enter');
+  await expect(page.getByText('Enter a valid email address.', { exact: true })).toBeVisible();
+  await expect(input).toHaveValue('not-an-email');
+  await expect(page.getByText('0 recipients', { exact: true })).toBeVisible();
+  await input.fill('  one@example.test  ');
+  await input.press('Enter');
+  await expect(page.getByText('1 recipient', { exact: true })).toBeVisible();
+  await expect(input).toHaveValue('');
+  await input.fill('two@example.test');
+  await input.press(',');
+  await expect(input).toHaveValue('');
+  await expect(page.getByText('2 recipients', { exact: true })).toBeVisible();
+  const recipients = page.getByRole('list', { name: 'Recipients' });
+  await expect(recipients.getByRole('listitem')).toHaveText([
+    'one@example.test ×',
+    'two@example.test ×',
+  ]);
+  expect(attempts).toEqual([]);
+});
+
+for (const { selection, draft, start, pasted, expected } of [
+  {
+    selection: 'entire',
+    draft: 'not-an-email',
+    start: 0,
+    pasted: 'one@example.test, two@example.test',
+    expected: ['one@example.test ×', 'two@example.test ×'],
+  },
+  {
+    selection: 'partial',
+    draft: 'alice@old.test',
+    start: 'alice@'.length,
+    pasted: 'example.test, bob@example.test',
+    expected: ['alice@example.test ×', 'bob@example.test ×'],
+  },
+]) {
+  test(`replaces the ${selection} draft selection when pasting email recipient tags`, async ({
+    page,
+  }) => {
+    await signIn(page);
+    await page.locator('main').getByRole('link', { name: 'New' }).click();
+    const input = page.getByRole('textbox', { name: 'Email', exact: true });
+    await input.fill(draft);
+    await input.evaluate(
+      (element: HTMLInputElement, { start, pasted }) => {
+        element.setSelectionRange(start, element.value.length);
+        const clipboardData = new DataTransfer();
+        clipboardData.setData('text/plain', pasted);
+        element.dispatchEvent(
+          new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData }),
+        );
+      },
+      { start, pasted },
+    );
+
+    await expect(input).toHaveValue('');
+    await expect(page.getByRole('list', { name: 'Recipients' }).getByRole('listitem')).toHaveText(
+      expected,
+    );
+    await expect(page.getByText('Enter a valid email address.')).toBeHidden();
+  });
+}
+
+test('preserves single-entry validation and removal for Push recipients', async ({ page }) => {
+  await signIn(page);
+  await page.locator('main').getByRole('link', { name: 'New' }).click();
+  await page.getByText('Push', { exact: true }).click();
+  const input = page.getByRole('textbox', { name: 'Device token', exact: true });
+  await input.fill('short');
+  await input.press(',');
+  await expect(input).toHaveValue('short,');
+  await input.press('Enter');
+  await expect(
+    page.getByText('The device token must be at least 32 characters long.'),
+  ).toBeVisible();
+  const token = 'x'.repeat(32);
+  await input.fill(token);
+  await input.press('Enter');
+  await expect(input).toHaveValue('');
+  const remove = page.getByRole('button', { name: `Remove ${token}` });
+  await expect(remove).toHaveText('Remove');
+  await remove.click();
+  await expect(remove).toHaveCount(0);
+});
+
 test('validates and trims notification edits before saving', async ({ page }) => {
   const notification = {
     id: '019acdd2-3f45-7000-8000-000000000021',

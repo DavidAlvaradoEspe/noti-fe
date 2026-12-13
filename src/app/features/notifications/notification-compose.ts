@@ -36,6 +36,7 @@ export class NotificationCompose {
   private readonly toasts = inject(ToastService);
 
   protected readonly destinationError = signal<string | null>(null);
+  protected readonly skippedEmailDuplicates = signal(0);
   protected readonly errorMessage = signal<string | null>(null);
 
   private readonly model = signal({
@@ -66,7 +67,7 @@ export class NotificationCompose {
   protected clearDestinations(): void {
     this.form.destinations().reset([]);
     this.form.destination().reset('');
-    this.destinationError.set(null);
+    this.clearEmailFeedback();
   }
 
   protected labelFor(channel: ChannelType): string {
@@ -104,6 +105,64 @@ export class NotificationCompose {
     }
   }
 
+  protected clearEmailFeedback(): void {
+    this.destinationError.set(null);
+    this.skippedEmailDuplicates.set(0);
+  }
+
+  protected addEmailDestinations(raw = this.model().destination): void {
+    const destinations = this.form.destinations().value;
+    const seen = new Set(destinations().map((entry) => entry.toLowerCase()));
+    const added: string[] = [];
+    const invalid: string[] = [];
+    let duplicates = 0;
+
+    for (const token of raw.split(',')) {
+      const email = token.trim();
+      if (!email) continue;
+      if (validateDestination('EMAIL', email)) {
+        invalid.push(email);
+        continue;
+      }
+      const key = email.toLowerCase();
+      if (seen.has(key)) {
+        duplicates++;
+      } else {
+        seen.add(key);
+        added.push(email);
+      }
+    }
+
+    if (added.length) destinations.update((entries) => [...entries, ...added]);
+    this.form.destination().reset(invalid.join(', '));
+    this.skippedEmailDuplicates.set(duplicates);
+    this.destinationError.set(
+      invalid.length > 1
+        ? `${invalid.length} invalid email addresses. Correct or remove them.`
+        : invalid.length === 1
+          ? 'Enter a valid email address.'
+          : null,
+    );
+  }
+
+  protected handleEmailPaste(event: ClipboardEvent, input: HTMLInputElement): void {
+    const text = event.clipboardData?.getData('text/plain');
+    if (!text?.includes(',')) return;
+    event.preventDefault();
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? start;
+    const draft = input.value;
+    this.addEmailDestinations(
+      start === end ? `${draft},${text}` : `${draft.slice(0, start)}${text}${draft.slice(end)}`,
+    );
+  }
+
+  protected handleEmailKeydown(event: KeyboardEvent): void {
+    if (event.isComposing || (event.key !== 'Enter' && event.key !== ',')) return;
+    event.preventDefault();
+    this.addEmailDestinations();
+  }
+
   protected removeDestination(destination: string): void {
     this.form
       .destinations()
@@ -113,6 +172,12 @@ export class NotificationCompose {
   private async send() {
     const value = this.model();
     this.errorMessage.set(null);
+    if (value.channel === 'EMAIL' && value.destination.trim()) {
+      this.destinationError.update(
+        (error) => error ?? 'Add or clear the pending email addresses before sending.',
+      );
+      return;
+    }
 
     try {
       const created = await firstValueFrom(

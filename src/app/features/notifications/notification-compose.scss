@@ -194,6 +194,55 @@ form {
   background: var(--danger-soft);
 }
 
+.email-tag-field {
+  min-width: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-low);
+}
+.email-tag-field input {
+  min-width: 0;
+}
+.email-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  max-block-size: 13rem;
+  margin: 0.5rem 0 0;
+  padding: 0.125rem;
+  overflow: auto;
+  list-style: none;
+}
+.email-tag {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.25rem 0.125rem 0.75rem;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+.email-tag button {
+  flex: none;
+  min-inline-size: 1.75rem;
+  min-block-size: 1.75rem;
+  padding: 0;
+  color: var(--danger);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font: 600 1rem / 1 var(--font-body);
+}
+.email-tag button:hover,
+.email-tag button:focus-visible {
+  background: var(--danger-soft);
+}
+
 .form-actions {
   display: flex;
   justify-content: flex-end;

@@ -97,50 +97,119 @@
         }
       </div>
 
-      <div class="field destination-field">
-        <label for="destination">{{ labelFor(form.channel().value()) }}</label>
-        <div class="destination-input">
-          <input
-            id="destination"
-            [formField]="form.destination"
-            [placeholder]="placeholderFor(form.channel().value())"
-            (keydown)="handleDestinationKeydown($event)"
-            [attr.aria-invalid]="
-              destinationError() !== null ||
-              (form.destinations().touched() && form.destinations().invalid())
-            "
-            [attr.aria-describedby]="
-              destinationError() || (form.destinations().touched() && form.destinations().invalid())
-                ? 'destination-error'
-                : null
-            "
-          />
-          <button type="button" class="secondary-button" (click)="addDestination()">Add</button>
-        </div>
-        @if (
-          destinationError() || (form.destinations().touched() && form.destinations().invalid())
-        ) {
-          <p id="destination-error" class="field-error">
-            {{ destinationError() ?? form.destinations().errors()[0]?.message }}
+      @if (form.channel().value() === 'EMAIL') {
+        @let recipients = form.destinations().value();
+        @let fieldError =
+          destinationError() ??
+          (form.destinations().touched() ? form.destinations().errors()[0]?.message : null);
+        <div class="field destination-field">
+          <div class="field-header">
+            <label for="destination">Email</label>
+            <span class="field-counter" role="status">
+              {{ recipients.length }} {{ recipients.length === 1 ? 'recipient' : 'recipients' }}
+            </span>
+          </div>
+          <div class="email-tag-field">
+            <div class="destination-input">
+              <input
+                #emailInput
+                id="destination"
+                [formField]="form.destination"
+                placeholder="team@example.com"
+                autocomplete="off"
+                autocapitalize="off"
+                inputmode="email"
+                spellcheck="false"
+                (input)="clearEmailFeedback()"
+                (keydown)="handleEmailKeydown($event)"
+                (paste)="handleEmailPaste($event, emailInput)"
+                [attr.aria-invalid]="!!fieldError"
+                [attr.aria-describedby]="
+                  fieldError ? 'email-recipient-hint email-recipient-error' : 'email-recipient-hint'
+                "
+              />
+              <button type="button" class="secondary-button" (click)="addEmailDestinations()">
+                Add
+              </button>
+            </div>
+            @if (recipients.length) {
+              <ul class="email-tags" aria-label="Recipients" role="list">
+                @for (destination of recipients; track destination) {
+                  <li class="email-tag">
+                    <span>{{ destination }}</span>
+                    <button
+                      type="button"
+                      (click)="removeDestination(destination); emailInput.focus()"
+                      [attr.aria-label]="'Remove ' + destination"
+                    >
+                      ×
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+          <p id="email-recipient-hint" class="field-hint">
+            Paste comma-separated emails or press Enter to add one.
           </p>
-        }
-      </div>
-
-      @if (form.destinations().value().length > 0) {
-        <div class="destination-list" aria-label="Recipients">
-          @for (destination of form.destinations().value(); track destination) {
-            <span
-              ><span>{{ destination }}</span
-              ><button
-                type="button"
-                (click)="removeDestination(destination)"
-                [attr.aria-label]="'Remove ' + destination"
-              >
-                Remove
-              </button></span
-            >
+          @if (fieldError) {
+            <p id="email-recipient-error" class="field-error" aria-live="polite">
+              {{ fieldError }}
+            </p>
+          }
+          @if (skippedEmailDuplicates(); as duplicates) {
+            <p class="field-hint" role="status">
+              {{ duplicates }} {{ duplicates === 1 ? 'duplicate' : 'duplicates' }} skipped.
+            </p>
           }
         </div>
+      } @else {
+        <div class="field destination-field">
+          <label for="destination">{{ labelFor(form.channel().value()) }}</label>
+          <div class="destination-input">
+            <input
+              id="destination"
+              [formField]="form.destination"
+              [placeholder]="placeholderFor(form.channel().value())"
+              (keydown)="handleDestinationKeydown($event)"
+              [attr.aria-invalid]="
+                destinationError() !== null ||
+                (form.destinations().touched() && form.destinations().invalid())
+              "
+              [attr.aria-describedby]="
+                destinationError() ||
+                (form.destinations().touched() && form.destinations().invalid())
+                  ? 'destination-error'
+                  : null
+              "
+            />
+            <button type="button" class="secondary-button" (click)="addDestination()">Add</button>
+          </div>
+          @if (
+            destinationError() || (form.destinations().touched() && form.destinations().invalid())
+          ) {
+            <p id="destination-error" class="field-error">
+              {{ destinationError() ?? form.destinations().errors()[0]?.message }}
+            </p>
+          }
+        </div>
+
+        @if (form.destinations().value().length > 0) {
+          <div class="destination-list" aria-label="Recipients">
+            @for (destination of form.destinations().value(); track destination) {
+              <span
+                ><span>{{ destination }}</span
+                ><button
+                  type="button"
+                  (click)="removeDestination(destination)"
+                  [attr.aria-label]="'Remove ' + destination"
+                >
+                  Remove
+                </button></span
+              >
+            }
+          </div>
+        }
       }
 
       @if (errorMessage()) {
