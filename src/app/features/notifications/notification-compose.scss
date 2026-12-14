@@ -111,33 +111,6 @@ form {
   background: var(--primary);
 }
 
-.sandbox-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  margin-top: 1rem;
-  padding: 0.875rem 1rem;
-  color: var(--ink-muted);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md);
-  background: var(--surface-low);
-  font-size: 0.8125rem;
-  line-height: 1.45;
-}
-.sandbox-note app-icon {
-  margin-top: 0.1rem;
-  color: var(--ink-muted);
-}
-.sandbox-note p {
-  margin: 0;
-}
-.sandbox-note a {
-  color: var(--ink);
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
 .field-header {
   display: flex;
   align-items: center;

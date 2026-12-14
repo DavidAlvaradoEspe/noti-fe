@@ -21,7 +21,7 @@ _Dashboard preview with synthetic data._
 3. Add recipients, enter a title and message, and select **Send**. For email, paste comma-separated addresses or press Enter to add one. Select **×** on a recipient pill to remove it. The backend still enforces its delivery limits.
 4. Open **View deliveries** to inspect delivery IDs and filter by status.
 
-> The companion backend uses Amazon SES for email and simulates SMS and push. The public demo runs SES in sandbox mode, where unverified email recipients are recorded as `FAILED`. Contact me on [LinkedIn](https://www.linkedin.com/in/david-alvarado-dev/) to verify an address.
+> The companion backend uses Amazon SES for email and simulates SMS and push.
 
 ## Architecture
 
